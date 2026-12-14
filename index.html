@@ -1,0 +1,3447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>STARHOP</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Consolas, 'Courier New', monospace;
+      background: #100d1c;
+      color: #f7efff;
+      --muted: #b8a8cd;
+      --gold: #ffd475;
+      --border: #3a2c50;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px 0;
+      background:
+        radial-gradient(ellipse at 50% 12%, #302044 0%, transparent 64%),
+        repeating-linear-gradient(90deg, #b995ed07 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(0deg, #b995ed07 0 1px, transparent 1px 28px),
+        #100d1c;
+    }
+
+    main {
+      width: min(1040px, calc(100% - 36px), max(680px, calc((100vh - 229px) * 1.78)));
+    }
+
+    header, .brand, .actions, .hud, .hud-item, .hud-objectives, .controls, .control, .keys {
+      display: flex;
+      align-items: center;
+    }
+
+    header { justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .brand { gap: 13px; }
+    .emblem {
+      width: 48px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid #79584e;
+      border-radius: 9px;
+      box-shadow: inset 0 0 0 3px #24172b, 0 3px #100c19;
+      background: #39243a;
+    }
+
+    .coin-icon {
+      display: inline-block;
+      width: 14px;
+      aspect-ratio: 1;
+      background: linear-gradient(90deg, transparent 42%, #fff6bd 42% 58%, transparent 58%) center / 100% 54% no-repeat,
+        linear-gradient(135deg, #fff4bc 22%, #ffda75 60%, #ff9a55 61%);
+      clip-path: polygon(25% 0,75% 0,75% 12.5%,87.5% 12.5%,87.5% 25%,100% 25%,100% 75%,87.5% 75%,87.5% 87.5%,75% 87.5%,75% 100%,25% 100%,25% 87.5%,12.5% 87.5%,12.5% 75%,0 75%,0 25%,12.5% 25%,12.5% 12.5%,25% 12.5%);
+    }
+
+    .emblem .coin-icon { width: 28px; }
+
+    h1 { margin: 0; font-size: clamp(29px, 4vw, 46px); line-height: .95; letter-spacing: -.065em; }
+    .brand p { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+    .actions { gap: 8px; flex-shrink: 0; }
+
+    button {
+      cursor: pointer;
+      min-height: 35px;
+      padding: 0 11px;
+      color: #e7d8f6;
+      background: #221831;
+      border: 1px solid #4d3a66;
+      border-radius: 6px;
+      font: 700 12px Consolas, 'Courier New', monospace;
+    }
+
+    button:hover { background: #38264d; color: #fff; }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    button[aria-pressed='false'] { color: #ac9abb; }
+
+    .action-glyph { display: none; width: 15px; height: 15px; position: relative; }
+    .text-free :is(.brand, .hud, .controls, .mechanics, .action-label) { display: none; }
+    .text-free header { justify-content: flex-end; margin-bottom: 9px; }
+    .text-free .actions button { width: 35px; padding: 0; display: grid; place-items: center; }
+    .text-free .action-glyph { display: block; }
+
+    .sound-glyph::before {
+      content: '';
+      position: absolute;
+      inset: 0 5px 0 0;
+      background: currentColor;
+      clip-path: polygon(0 35%, 37% 35%, 82% 10%, 82% 90%, 37% 65%, 0 65%);
+    }
+
+    .sound-glyph::after {
+      content: '';
+      position: absolute;
+      width: 7px;
+      height: 10px;
+      top: 2px;
+      right: 0;
+      border-right: 2px solid currentColor;
+      border-radius: 50%;
+    }
+
+    #sound[aria-pressed='false'] .sound-glyph::after {
+      top: 7px;
+      height: 2px;
+      border: 0;
+      border-radius: 0;
+      background: currentColor;
+      transform: rotate(-45deg);
+    }
+
+    .reset-glyph {
+      background: currentColor;
+      clip-path: polygon(15% 9%, 87% 9%, 87% 53%, 29% 53%, 29% 94%, 15% 94%);
+    }
+
+    .lobby-glyph {
+      width: 11px;
+      border: 2px solid currentColor;
+      border-radius: 1px;
+    }
+
+    .lobby-glyph::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 1px;
+      width: 2px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    .cabinet {
+      padding: 8px;
+      border: 1px solid #534268;
+      border-radius: 12px;
+      background: #1b1428;
+      box-shadow: 0 5px #090711, 0 18px 65px #0e0919ad, inset 0 1px #ffffff13;
+    }
+
+    .hud { min-height: 49px; gap: 18px; justify-content: space-between; padding: 0 9px 7px; }
+    .hud-item { gap: 9px; white-space: nowrap; }
+    .hud-objectives { gap: 18px; }
+    .hud-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .hud output { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .hud .count { color: var(--gold); }
+    .hud .blue-count { color: #8edaff; }
+    .coin-icon.blue {
+      background: linear-gradient(90deg, transparent 42%, #d7f6ff 42% 58%, transparent 58%) center / 100% 54% no-repeat,
+        linear-gradient(135deg, #a4eaff 22%, #53b9ff 60%, #2d67cc 61%);
+    }
+    .hud .stomp-count { color: #ffafbd; }
+    .hud .button-count { color: #a4ffea; }
+    .hud .coin-icon { width: 13px; }
+    .star-icon {
+      width: 13px;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #fff5c3 40%, #ffc866 60%, #ed8f46);
+      clip-path: polygon(50% 0,62% 36%,100% 36%,70% 59%,81% 96%,50% 73%,19% 96%,30% 59%,0 36%,38% 36%);
+    }
+    .hud-stage { display: grid; justify-items: center; gap: 4px; }
+    .hud-name { color: #ddc6ee; font-size: 13px; text-align: center; }
+    .difficulty { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .difficulty .hud-label { font-size: 10px; }
+    .difficulty output { color: var(--difficulty-color); font-size: 12px; }
+    .difficulty-scale {
+      width: calc(var(--difficulty-count) * 8px);
+      height: 5px;
+      background: linear-gradient(90deg, var(--difficulty-color) var(--difficulty-filled), #594563 var(--difficulty-filled));
+      mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+    }
+
+    .screen { position: relative; overflow: hidden; border: 1px solid #564168; border-radius: 5px; }
+    canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; background: #160f2b; }
+    .screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(transparent 0 3px, #17082024 3px 4px);
+      box-shadow: inset 0 0 30px #130a2550;
+    }
+
+    .controls { justify-content: center; gap: 9px 28px; flex-wrap: wrap; margin-top: 16px; }
+    .touch-controls, #fullscreen-game { display: none; }
+    .touch-directions, .touch-actions { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .touch-key { width: 49px; min-height: 51px; padding: 0; font-size: 23px; touch-action: none; }
+    .touch-controls { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .touch-key.held { background: #66507f; border-color: #e4c4fc; color: #fff; }
+    .touch-key.jump { width: 58px; color: #2a1e2b; background: #ffd584; border-color: #ffe4ad; }
+    .touch-key.jump.held { background: #fff0bf; }
+    .fullscreen-glyph {
+      width: 15px;
+      height: 15px;
+      background:
+        linear-gradient(currentColor 0 0) left top/5px 2px, linear-gradient(currentColor 0 0) left top/2px 5px,
+        linear-gradient(currentColor 0 0) right top/5px 2px, linear-gradient(currentColor 0 0) right top/2px 5px,
+        linear-gradient(currentColor 0 0) left bottom/5px 2px, linear-gradient(currentColor 0 0) left bottom/2px 5px,
+        linear-gradient(currentColor 0 0) right bottom/5px 2px, linear-gradient(currentColor 0 0) right bottom/2px 5px;
+      background-repeat: no-repeat;
+    }
+    #fullscreen-game[aria-pressed='true'] .fullscreen-glyph { transform: scale(.75); }
+    .control { gap: 8px; color: var(--muted); font-size: 12px; }
+    .mechanics { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+    .mechanics:empty { display: none; }
+    .creator-mode > .cabinet:not(.creator-panel), .creator-mode > :is(.controls, .touch-controls, .mechanics),
+    .creator-mode :is(#restart, #back-to-lobby) { display: none; }
+    .creator-panel { display: grid; gap: 12px; }
+    .creator-top, .creator-tools, .creator-utilities { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .creator-top { justify-content: space-between; gap: 12px; }
+    .creator-top h2 { margin: 0; font-size: 19px; }
+    .creator-name { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .creator-name :is(input, select) {
+      width: min(190px, 44vw);
+      padding: 7px 8px;
+      border: 1px solid #534368;
+      border-radius: 5px;
+      background: #100d1c;
+      color: #fff3fa;
+      font: inherit;
+    }
+    .creator-name select { width: auto; }
+    .creator-utilities { justify-content: space-between; border-bottom: 1px solid #3e3151; padding-bottom: 9px; }
+    .creator-utilities button:disabled { opacity: .48; cursor: default; }
+    #creator-split[aria-pressed='true'] { border-color: #9fdbff; color: #b9e5ff; background: #2b3c58; }
+    .creator-tools button { min-height: 30px; padding-inline: 8px; }
+    .creator-tools button::before {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      background: var(--tool-color, #bba8ce);
+    }
+    .creator-tools button[aria-pressed='true'] { border-color: var(--gold); background: #45334d; color: #fff; }
+    .creator-colors { padding-top: 6px; border-top: 1px solid #3e3151; }
+    .creator-play { background: #ffd584; color: #261b24; border-color: #ffe2aa; }
+    .creator-play:hover { background: #ffe7b0; color: #261b24; }
+    #open-creator { border-color: #ba8e59; color: var(--gold); }
+    #creator-field { cursor: crosshair; touch-action: none; }
+    #creator-field:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+    .creator-info { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--muted); font-size: 12px; gap: 8px; }
+    .keys { gap: 4px; }
+
+    kbd {
+      min-width: 24px;
+      padding: 3px 5px;
+      color: #eee1fa;
+      text-align: center;
+      font: 700 12px Consolas, 'Courier New', monospace;
+      border: 1px solid #534368;
+      border-radius: 4px;
+      background: #241b33;
+      box-shadow: 0 2px #100c1b;
+    }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (max-width: 670px) {
+      main { width: calc(100% - 20px); }
+      .brand { gap: 8px; }
+      .brand p { font-size: 11px; }
+      .emblem { width: 36px; }
+      .emblem .coin-icon { width: 22px; }
+      header { flex-wrap: wrap; gap: 10px; }
+      .hud { gap: 8px; padding-inline: 3px; flex-wrap: wrap; }
+      .hud-stage { order: 1; width: 100%; gap: 6px; display: flex; justify-content: space-between; align-items: center; }
+      .hud-item { gap: 5px; }
+      .hud-objectives { gap: 9px; }
+      .controls { gap: 10px 18px; }
+    }
+
+    @media (max-width: 420px) {
+      .hud-label { font-size: 9px; letter-spacing: .04em; }
+      .hud output { font-size: 14px; }
+      .difficulty output { font-size: 11px; }
+      .difficulty-scale { display: none; }
+    }
+
+    @media (any-pointer: coarse) {
+      body {
+        min-height: 100dvh;
+        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+          max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      }
+      body.game-expanded { padding-inline: max(3px, env(safe-area-inset-left)) max(3px, env(safe-area-inset-right)); }
+      main { width: min(100%, 1040px); }
+      header { gap: 8px; margin-bottom: 9px; }
+      .brand p { display: none; }
+      .actions { flex-shrink: 1; flex-wrap: wrap; gap: 5px; }
+      header button, .creator-panel button { min-height: 44px; }
+      .text-free .actions button { width: 44px; }
+      #fullscreen-game { display: grid; width: 44px; padding: 0; place-items: center; }
+      .controls { display: none; }
+      .touch-controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+      .mechanics { margin-top: 7px; }
+    }
+
+    @media (any-pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+      main:not(.creator-mode) {
+        display: grid;
+        grid-template-columns: minmax(94px, 1fr) min(calc(100% - 220px), calc((100dvh - 120px) * 1.78)) minmax(110px, 1fr);
+        align-items: center;
+        gap: 4px 8px;
+      }
+      main:not(.creator-mode) > header { grid-column: 1 / -1; margin: 0; }
+      main:not(.creator-mode) > .cabinet { grid-area: 2 / 2; padding: 4px; }
+      main:not(.creator-mode) .hud { min-height: 31px; padding: 0 3px 3px; gap: 4px; flex-wrap: wrap; }
+      main:not(.creator-mode) .hud-stage { order: 1; width: 100%; gap: 4px; display: flex; justify-content: space-between; }
+      main:not(.creator-mode) .hud-objectives { gap: 6px; }
+      main:not(.creator-mode) .hud-label { font-size: 9px; }
+      main:not(.creator-mode) .hud output { font-size: 13px; }
+      main:not(.creator-mode) .difficulty output { font-size: 11px; }
+      .touch-controls { display: contents; }
+      .touch-directions { grid-area: 2 / 1; }
+      .touch-actions { grid-area: 2 / 3; flex-wrap: wrap; }
+      main:not(.creator-mode) > .mechanics { grid-column: 1 / -1; margin: 0; }
+    }
+
+    @media (any-pointer: coarse) and (orientation: portrait) {
+      body.game-expanded main:not(.creator-mode) {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+      }
+      body.game-expanded main:not(.creator-mode) > .cabinet:not(.creator-panel),
+      body.game-expanded .touch-controls { margin-top: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="emblem" aria-hidden="true"><span class="coin-icon"></span></div>
+        <div>
+          <h1>STARHOP</h1>
+          <p>Collect stars and coins to open the portals</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="sound" type="button" aria-label="Sound on" aria-pressed="true"><span class="action-label" id="sound-label">Sound on</span><span class="action-glyph sound-glyph" aria-hidden="true"></span></button>
+        <button id="open-creator" type="button" title="Open the Creator (C)" aria-keyshortcuts="C" hidden>Creator</button>
+        <button id="restart" type="button" aria-label="Reset" title="Return to the level start (R)"><span class="action-label">Reset</span><span class="action-glyph reset-glyph" aria-hidden="true"></span></button>
+        <button id="back-to-lobby" type="button" aria-label="Lobby" title="Return to the lobby (Esc)" hidden><span class="action-label" id="back-to-lobby-label">Lobby</span><span class="action-glyph lobby-glyph" aria-hidden="true"></span></button>
+        <button id="fullscreen-game" type="button" aria-label="Full screen" title="Full screen" aria-pressed="false"><span class="fullscreen-glyph" aria-hidden="true"></span></button>
+      </div>
+    </header>
+
+    <section class="cabinet creator-panel" id="creator" aria-labelledby="creator-title" hidden>
+      <div class="creator-top">
+        <h2 id="creator-title">Level Creator</h2>
+        <label class="creator-name">Level name <input id="creator-name" maxlength="32" autocomplete="off"></label>
+        <div class="actions">
+          <button type="button" id="close-creator">Lobby</button>
+          <button class="creator-play" type="button" id="play-creator">Play level</button>
+        </div>
+      </div>
+      <div class="creator-utilities">
+        <div class="actions">
+          <button type="button" id="creator-undo" disabled>Undo</button>
+          <button type="button" id="creator-redo" disabled>Redo</button>
+          <button type="button" id="creator-erase-all">Erase all</button>
+        </div>
+        <label class="creator-name">Background
+          <select id="creator-background"></select>
+        </label>
+        <button type="button" id="creator-split" aria-pressed="false">Two characters</button>
+        <div class="actions">
+          <button type="button" id="creator-import">Import level</button>
+          <button type="button" id="creator-export">Export level</button>
+          <input type="file" id="creator-file" accept=".json,application/json" aria-label="Import a STARHOP level file" hidden>
+        </div>
+      </div>
+      <div class="creator-tools" id="creator-tools" role="group" aria-label="Build tools">
+        <button type="button" data-tool="platform" aria-pressed="true" style="--tool-color:#ac87d4">Platform</button>
+        <button type="button" data-tool="crumble" aria-pressed="false" style="--tool-color:#ff8728">Crumble</button>
+        <button type="button" data-tool="coin" aria-pressed="false" style="--tool-color:#ffd584">Coin</button>
+        <button type="button" data-tool="spring" aria-pressed="false" style="--tool-color:#9bffcc">Bounce pad</button>
+        <button type="button" data-tool="enemy" aria-pressed="false" style="--tool-color:#ff8a98">Enemy</button>
+        <button type="button" data-tool="wings" aria-pressed="false" style="--tool-color:#8edbff">Wing box</button>
+        <button type="button" data-tool="button" aria-pressed="false" style="--tool-color:#ff938e">Button</button>
+        <button type="button" data-tool="wall" aria-pressed="false" style="--tool-color:#83d7ff">Wall</button>
+        <button type="button" id="creator-start-tool" data-tool="start" aria-pressed="false" style="--tool-color:#fff1d2">Start</button>
+        <button type="button" id="creator-exit-tool" data-tool="exit" aria-pressed="false" style="--tool-color:#9bffe5">Portal</button>
+        <button type="button" id="creator-partner-start-tool" data-tool="partnerStart" aria-pressed="false" style="--tool-color:#a9dbff" hidden>Start 2</button>
+        <button type="button" id="creator-partner-exit-tool" data-tool="partnerExit" aria-pressed="false" style="--tool-color:#b8c5ff" hidden>Portal 2</button>
+        <button type="button" data-tool="erase" aria-pressed="false">Erase</button>
+      </div>
+      <div class="creator-tools creator-colors" id="creator-colors" role="group" aria-label="Button and wall colors" hidden>
+        <span class="hud-label">Color</span>
+        <button type="button" data-color="white" aria-pressed="true" style="--tool-color:#f3f5ff">White</button>
+        <button type="button" data-color="blue" aria-pressed="false" style="--tool-color:#83d7ff">Blue</button>
+        <button type="button" data-color="red" aria-pressed="false" style="--tool-color:#ff938e">Red</button>
+        <button type="button" data-color="green" aria-pressed="false" style="--tool-color:#93eb9c">Green</button>
+        <button type="button" data-color="yellow" aria-pressed="false" style="--tool-color:#ffe08a">Yellow</button>
+        <button type="button" data-color="purple" aria-pressed="false" style="--tool-color:#d8a4ff">Purple</button>
+      </div>
+      <div class="screen"><canvas id="creator-field" width="512" height="288" tabindex="0" aria-label="Level editing grid" aria-describedby="creator-help"></canvas></div>
+      <div class="creator-info">
+        <span id="creator-help">Click to place. Drag to paint platforms. On the grid, use arrows and Space to build.</span>
+        <span id="creator-status" role="status"></span>
+      </div>
+    </section>
+
+    <div class="cabinet">
+      <div class="hud">
+        <div class="hud-item" id="level-status"><span class="hud-label" id="level-label">LEVEL</span><output id="level" aria-labelledby="level-label"></output></div>
+        <div class="hud-item" id="lobby-status" hidden><span class="hud-label">LOBBY</span></div>
+        <div class="hud-stage">
+          <div class="hud-name" id="level-name"></div>
+          <div class="difficulty" id="difficulty">
+            <span class="hud-label" id="difficulty-label">DIFFICULTY</span>
+            <output id="difficulty-name" aria-labelledby="difficulty-label"></output>
+            <span class="difficulty-scale" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="hud-objectives" id="level-objectives">
+          <div class="hud-item"><span class="coin-icon" id="pickup-icon" aria-hidden="true"></span><span class="hud-label" id="pickup-label">COINS</span><output class="count" id="pickup-count" aria-labelledby="pickup-label"></output></div>
+          <div class="hud-item" id="enemy-objective" hidden><span class="hud-label" id="enemy-label">STOMPS</span><output class="stomp-count" id="enemy-count" aria-labelledby="enemy-label"></output></div>
+          <div class="hud-item" id="button-objective" hidden><span class="hud-label" id="button-label">BUTTONS</span><output class="button-count" id="button-count" aria-labelledby="button-label"></output></div>
+        </div>
+        <div class="hud-objectives" id="lobby-progress" hidden>
+          <div class="hud-item"><span class="hud-label" id="cleared-label">CLEARED</span><output class="count" id="cleared-count" aria-labelledby="cleared-label"></output></div>
+          <div class="hud-item"><span class="coin-icon blue" aria-hidden="true"></span><span class="hud-label" id="blue-coin-label">BLUE COINS</span><output class="blue-count" id="blue-coin-count" aria-labelledby="blue-coin-label"></output></div>
+        </div>
+      </div>
+      <div class="screen">
+        <canvas id="game" width="512" height="288" aria-label="STARHOP playfield" aria-describedby="instructions mechanics"></canvas>
+      </div>
+    </div>
+
+    <div class="controls" id="instructions">
+      <div class="control"><span class="keys"><kbd>←</kbd><kbd>→</kbd><span>or</span><kbd>A</kbd><kbd>D</kbd></span> Move</div>
+      <div class="control"><span class="keys"><kbd>Space</kbd><span>or</span><kbd>↑</kbd></span> Jump</div>
+      <div class="control" id="drop-control"><span class="keys"><kbd>Shift</kbd><kbd>S</kbd><kbd>↓</kbd></span> Drop through</div>
+      <div class="control"><kbd>R</kbd> Return to start</div>
+      <div class="control"><kbd>Z</kbd> Reset progress</div>
+      <div class="control" id="lobby-control" hidden><kbd>Esc</kbd> <span id="lobby-control-label">Lobby</span></div>
+      <div class="control" id="switch-control" hidden><kbd>E</kbd> Switch character</div>
+    </div>
+    <p class="mechanics" id="mechanics"></p>
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-directions" role="group" aria-label="Movement">
+        <button class="touch-key" type="button" data-touch="left" aria-label="Move left">‹</button>
+        <button class="touch-key" type="button" data-touch="right" aria-label="Move right">›</button>
+      </div>
+      <div class="touch-actions" role="group" aria-label="Actions">
+        <button class="touch-key" id="touch-switch" type="button" data-touch="switch" aria-label="Switch character" hidden>⇄</button>
+        <button class="touch-key" id="touch-drop" type="button" data-touch="drop" aria-label="Drop through platform" hidden>↓</button>
+        <button class="touch-key jump" type="button" data-touch="jump" aria-label="Jump">↑</button>
+      </div>
+    </div>
+    <p class="sr-only" id="message" role="status"></p>
+  </main>
+
+  <script>
+    'use strict';
+
+    const gameMain = document.querySelector('main');
+    const canvas = document.querySelector('#game');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const levelLabel = document.querySelector('#level-label');
+    const levelOutput = document.querySelector('#level');
+    const nameOutput = document.querySelector('#level-name');
+    const pickupIcon = document.querySelector('#pickup-icon');
+    const pickupLabel = document.querySelector('#pickup-label');
+    const pickupOutput = document.querySelector('#pickup-count');
+    const enemyOutput = document.querySelector('#enemy-count');
+    const enemyObjective = document.querySelector('#enemy-objective');
+    const buttonOutput = document.querySelector('#button-count');
+    const buttonObjective = document.querySelector('#button-objective');
+    const difficulty = document.querySelector('#difficulty');
+    const difficultyOutput = document.querySelector('#difficulty-name');
+    const mechanics = document.querySelector('#mechanics');
+    const message = document.querySelector('#message');
+    const soundButton = document.querySelector('#sound');
+    const soundLabel = document.querySelector('#sound-label');
+    const restartButton = document.querySelector('#restart');
+    const lobbyButton = document.querySelector('#back-to-lobby');
+    const lobbyButtonLabel = document.querySelector('#back-to-lobby-label');
+    const levelStatus = document.querySelector('#level-status');
+    const levelObjectives = document.querySelector('#level-objectives');
+    const lobbyStatus = document.querySelector('#lobby-status');
+    const lobbyProgress = document.querySelector('#lobby-progress');
+    const clearedOutput = document.querySelector('#cleared-count');
+    const blueCoinOutput = document.querySelector('#blue-coin-count');
+    const lobbyControl = document.querySelector('#lobby-control');
+    const lobbyControlLabel = document.querySelector('#lobby-control-label');
+    const dropControl = document.querySelector('#drop-control');
+    const switchControl = document.querySelector('#switch-control');
+    const touchControls = document.querySelector('#touch-controls');
+    const touchDrop = document.querySelector('#touch-drop');
+    const touchSwitch = document.querySelector('#touch-switch');
+    const fullscreenButton = document.querySelector('#fullscreen-game');
+    const creatorButton = document.querySelector('#open-creator');
+    const creatorPanel = document.querySelector('#creator');
+    const creatorTools = document.querySelector('#creator-tools');
+    const creatorPalette = document.querySelector('#creator-colors');
+    const creatorHelp = document.querySelector('#creator-help');
+    const creatorName = document.querySelector('#creator-name');
+    const creatorBackground = document.querySelector('#creator-background');
+    const creatorSplit = document.querySelector('#creator-split');
+    const creatorStartTool = document.querySelector('#creator-start-tool');
+    const creatorExitTool = document.querySelector('#creator-exit-tool');
+    const creatorPartnerStartTool = document.querySelector('#creator-partner-start-tool');
+    const creatorPartnerExitTool = document.querySelector('#creator-partner-exit-tool');
+    const creatorUndo = document.querySelector('#creator-undo');
+    const creatorRedo = document.querySelector('#creator-redo');
+    const creatorEraseAll = document.querySelector('#creator-erase-all');
+    const creatorFile = document.querySelector('#creator-file');
+    const creatorStatus = document.querySelector('#creator-status');
+    const creatorCanvas = document.querySelector('#creator-field');
+    const creatorContext = creatorCanvas.getContext('2d');
+
+    const difficulties = [
+      ['Very Easy', '#9ff2bb'], ['Easy', '#bfe8a1'], ['Getting Harder', '#f4e580'],
+      ['Medium', '#ffc985'], ['Hard', '#ffa491'], ['Very Hard', '#ff92b0'],
+      ['Impossible', '#f5a8ff']
+    ];
+    difficulty.style.setProperty('--difficulty-count', String(difficulties.length));
+
+    const buttonColors = {
+      white: { light: '#f3f5ff', shadow: '#626682', mark: 'W' },
+      red: { light: '#ff938e', shadow: '#723743', mark: 'R' },
+      blue: { light: '#83d7ff', shadow: '#2d5278', mark: 'B' },
+      green: { light: '#93eb9c', shadow: '#335a43', mark: 'G' },
+      yellow: { light: '#ffe08a', shadow: '#76592d', mark: 'Y' },
+      purple: { light: '#d8a4ff', shadow: '#573d78', mark: 'P' }
+    };
+
+    // Platforms are [left, top, width]. Pads are [platform index, offset from its left edge].
+    const levels = [
+      {
+        name: 'Moon Valley', start: [27, 248], portal: [492, 154],
+        blueCoin: [3, 60],
+        intro: 'coins',
+        platforms: [[0, 248, 94], [108, 228, 76], [200, 211, 74], [290, 191, 74], [381, 173, 68], [463, 154, 49]],
+        pads: [], enemies: [],
+        paint: paintValley, starsInSky: 145,
+        sky: ['#140e29', '#261942', '#4b285d', '#793d78'],
+        mountains: ['#4c2b64', '#39234f', '#291e43', '#19162f'],
+        rock: ['#c178db', '#7a479e', '#482b67', '#2c1d47'],
+        planet: ['#ae638e', '#854476', '#572b5e', '#e594af'],
+        orbit: [398, 77, 43], seed: 35
+      },
+      {
+        name: 'Frozen Orbit', start: [34, 251], portal: [414, 75],
+        blueCoin: [4, 55],
+        tip: 'Jump back and forth up the tower to reach every coin.',
+        platforms: [[1, 251, 94], [113, 227, 71], [208, 202, 72], [148, 177, 70],
+          [230, 151, 69], [159, 122, 67], [258, 101, 70], [354, 75, 91]],
+        pads: [], enemies: [],
+        paint: paintAurora, starsInSky: 96,
+        sky: ['#0c182b', '#142c43', '#1d505b', '#39706b'],
+        rock: ['#61d6c6', '#378b96', '#285168', '#203248'],
+        planet: ['#658ec5', '#446996', '#294962', '#92d9d2'],
+        orbit: [87, 67, 25], seed: 79
+      },
+      {
+        name: 'Galaxy’s Edge', start: [475, 249], portal: [200, 58],
+        blueCoin: [4, 16],
+        intro: 'bouncePad',
+        tip: 'Bounce pads are new here. Step on the green pad to launch, then steer in the air.',
+        platforms: [[419, 249, 93], [331, 222, 70], [238, 229, 70], [151, 148, 71],
+          [55, 124, 71], [12, 104, 35], [69, 79, 63], [153, 58, 77]],
+        pads: [[2, 22]], enemies: [],
+        paint: paintGalaxy, starsInSky: 168,
+        sky: ['#130c2e', '#261650', '#453063', '#6c3e75'],
+        rock: ['#f69bc9', '#995693', '#60366e', '#38224e'],
+        seed: 117
+      },
+      {
+        name: 'Martian Sunset', start: [25, 248], portal: [94, 51],
+        blueCoin: [5, 51],
+        tip: 'Use both bounce pads to reach the high ledges.',
+        platforms: [[0, 248, 81], [107, 219, 67], [201, 143, 77], [293, 170, 65],
+          [425, 187, 87], [347, 84, 60], [234, 86, 70], [150, 59, 61], [67, 51, 60]],
+        pads: [[1, 54], [4, 33]], enemies: [],
+        paint: paintSunset, starsInSky: 24,
+        sky: ['#301730', '#73354b', '#ac534f', '#d08057'],
+        rock: ['#ffc096', '#b56968', '#713d54', '#472640'],
+        orbit: [388, 95, 55], seed: 158
+      },
+      {
+        name: 'Crystal Cavern', start: [26, 84], portal: [275, 43],
+        blueCoin: [7, 15],
+        intro: 'stomp',
+        tip: 'Jump on enemies from above. Stomp them all and collect every coin to open the portal.',
+        platforms: [[0, 84, 77], [111, 112, 54], [200, 147, 55], [292, 182, 55],
+          [398, 219, 85], [362, 259, 59], [270, 251, 60], [174, 239, 58],
+          [0, 225, 129], [62, 136, 54], [157, 107, 63], [220, 43, 80]],
+        pads: [[8, 52], [10, 45]], enemies: [2, 5, 7, 9],
+        paint: paintCavern, starsInSky: 0,
+        sky: ['#100e27', '#1e163b', '#26214b', '#342c51'],
+        rock: ['#a7adff', '#685fb2', '#40396f', '#292447'],
+        seed: 211
+      },
+      {
+        name: 'Orbital Station', start: [236, 251], portal: [486, 34],
+        blueCoin: [7, 35],
+        tip: 'Build up speed before long jumps. Watch the enemies’ patrols before you land.',
+        platforms: [[206, 251, 79], [315, 233, 54], [413, 214, 65], [336, 131, 50],
+          [250, 151, 51], [151, 167, 57], [47, 80, 62], [122, 105, 47],
+          [207, 92, 49], [294, 72, 48], [384, 53, 56], [453, 34, 59]],
+        pads: [[2, 30], [5, 22]], enemies: [1, 3, 4, 6, 8, 10],
+        paint: paintStation, starsInSky: 105,
+        sky: ['#10132a', '#1b2544', '#33456b', '#5d547c'],
+        rock: ['#a9d8fa', '#5a7cae', '#35486b', '#242b4a'],
+        orbit: [399, 71, 47], seed: 298
+      },
+      {
+        name: 'Switchyard', start: [25, 247], portal: [57, 58], intro: 'buttons',
+        blueCoin: [5, 49],
+        tip: 'Match the colors and letters. Step off and back on a button to close its doors.',
+        platforms: [[0, 247, 83], [103, 222, 76], [198, 201, 97], [316, 182, 76],
+          [416, 157, 96], [335, 129, 63], [230, 101, 77], [124, 78, 78], [28, 58, 72]],
+        buttons: [[1, 38, 'red'], [3, 38, 'blue']],
+        barriers: [[250, 100, 11, 101, 'red'], [445, 41, 11, 116, 'blue']],
+        pads: [], enemies: [],
+        paint: paintSwitchyard, starsInSky: 32,
+        sky: ['#1a172b', '#31243b', '#543b49', '#6e4a52'],
+        rock: ['#fbd99d', '#ad7e64', '#684d53', '#413547'], seed: 580
+      },
+      {
+        name: 'Chromatic Vault', start: [474, 246], portal: [482, 68], textFree: true, hideGuides: true,
+        blueCoin: [8, 48],
+        platforms: [[427, 246, 85], [332, 222, 72], [237, 203, 72], [137, 220, 63],
+          [34, 189, 72], [98, 110, 60], [184, 87, 58], [267, 107, 63],
+          [367, 91, 57], [449, 68, 63]],
+        buttons: [[1, 36, 'blue'], [3, 31, 'yellow'], [6, 29, 'purple']],
+        barriers: [[271, 95, 11, 108, 'blue'], [67, 67, 11, 122, 'yellow'],
+          [302, 18, 11, 89, 'purple'], [396, 10, 11, 81, 'purple']],
+        pads: [[4, 25]], enemies: [2, 5, 7],
+        paint: paintVault, starsInSky: 0,
+        sky: ['#14162d', '#202240', '#313256', '#4b416e'],
+        rock: ['#b9a8f3', '#786da9', '#504778', '#343354'], seed: 683
+      },
+      {
+        name: 'Wing Hangar', start: [27, 247], portal: [56, 42], intro: 'wings',
+        blueCoin: [6, 14],
+        tip: 'Touch the wing box, then press jump again while airborne to reach higher platforms.',
+        platforms: [[0, 247, 90], [111, 225, 77], [210, 149, 67], [301, 172, 73],
+          [404, 148, 88], [326, 74, 57], [230, 96, 60], [132, 69, 62], [32, 42, 66]],
+        wingBox: [1, 58], pads: [], enemies: [],
+        paint: paintWingHangar, starsInSky: 28,
+        sky: ['#272342', '#604267', '#996580', '#c88789'],
+        rock: ['#ffd4ad', '#ae827c', '#76556c', '#493952'], seed: 766
+      },
+      {
+        name: 'Sky Reliquary', start: [476, 246], portal: [488, 51],
+        blueCoin: [5, 45],
+        tip: 'Collect every coin and stomp every enemy.',
+        platforms: [[422, 246, 90], [328, 222, 72], [220, 145, 67], [128, 165, 57],
+          [24, 139, 62], [108, 62, 56], [199, 83, 56], [294, 60, 54],
+          [388, 86, 60], [462, 51, 50]],
+        wingBox: [1, 18], pads: [], enemies: [3, 6, 8],
+        paint: paintSkyReliquary, starsInSky: 52,
+        sky: ['#101f3c', '#234260', '#396879', '#688b9b'],
+        rock: ['#c3edf3', '#6598ab', '#436982', '#2c455d'], seed: 834
+      },
+      // Starting at level 11, each level has bounce pads or a wing box.
+      {
+        name: 'Vanishing Foundry', start: [25, 117], portal: [91, 33], intro: 'crumbling',
+        blueCoin: [5, 45],
+        tip: 'Orange platforms disappear after you land on them. Use the bounce pad to reach the high ledges.',
+        platforms: [[0, 117, 88], [112, 163, 72], [211, 142, 67], [303, 165, 73],
+          [407, 187, 105], [325, 83, 59], [233, 67, 64],
+          [145, 42, 61], [62, 33, 60]],
+        crumbling: [2, 5, 7], pads: [[4, 46]], enemies: [],
+        paint: paintFoundry, starsInSky: 0,
+        sky: ['#211831', '#352137', '#543043', '#82474d'],
+        rock: ['#dbb4d3', '#966f97', '#563e63', '#392d4d'], seed: 905
+      },
+      {
+        name: 'Skyfall Ruins', start: [476, 246], portal: [476, 56], textFree: true,
+        blueCoin: [8, 53],
+        platforms: [[421, 246, 91], [327, 222, 72], [220, 145, 67], [124, 169, 66],
+          [9, 143, 80], [31, 66, 61], [140, 84, 61],
+          [229, 56, 63], [326, 86, 67], [418, 56, 94]],
+        crumbling: [2, 4, 6, 8], wingBox: [1, 19], pads: [], enemies: [3, 7],
+        paint: paintSkyfall, starsInSky: 45,
+        sky: ['#10263d', '#25475d', '#417686', '#669e9d'],
+        rock: ['#accce9', '#668aaa', '#3a5774', '#293d57'], seed: 978
+      },
+      {
+        name: 'Relay Workshop', start: [25, 247], portal: [39, 133],
+        blueCoin: [8, 55],
+        partnerStart: [283, 247], partnerPortal: [342, 82], intro: 'buttons',
+        tip: 'Press E to switch characters. Open paths for each other and bring both characters to their portals.',
+        platforms: [[0, 247, 62], [72, 224, 64], [145, 197, 82], [85, 161, 46], [15, 133, 54],
+          [256, 247, 56], [323, 221, 68], [403, 194, 88], [392, 113, 68], [314, 82, 60]],
+        buttons: [[1, 32, 'red'], [7, 43, 'blue']],
+        barriers: [[166, 83, 11, 114, 'blue'], [334, 89, 11, 132, 'red']],
+        pads: [[7, 70]], enemies: [],
+        paint: paintRelayWorkshop, starsInSky: 0,
+        sky: ['#19192c', '#26263f', '#3a3752', '#4f4960'],
+        rock: ['#b2d8de', '#6e9aa1', '#45647b', '#313f59'], seed: 1073
+      },
+      {
+        name: 'Mirror Crossing', start: [28, 249], portal: [38, 78],
+        blueCoin: [8, 43],
+        partnerStart: [486, 250], partnerPortal: [484, 56], intro: 'buttons',
+        tip: 'Switch sides with E. Match the colors to clear each route, then bring both characters to their portals.',
+        platforms: [[0, 249, 62], [74, 226, 64], [146, 149, 91], [74, 113, 60], [10, 78, 56],
+          [456, 250, 56], [382, 222, 60], [289, 151, 72], [373, 132, 57], [447, 56, 65]],
+        buttons: [[1, 32, 'yellow'], [7, 35, 'purple'], [3, 30, 'blue']],
+        barriers: [[161, 40, 11, 109, 'purple'], [420, 88, 11, 134, 'yellow'], [399, 26, 11, 106, 'blue']],
+        wingBoxes: [[0, 46], [5, 9]], pads: [], enemies: [],
+        paint: paintMirrorCrossing, starsInSky: 70,
+        sky: ['#161d38', '#29264d', '#4a3b67', '#63547d'],
+        rock: ['#d6b7ef', '#9c78b4', '#645484', '#3d3759'], seed: 1191
+      }
+    ];
+
+    const lobbyFloor = 248;
+    const lobbyDoors = [38, 111, 183, 256, 329, 401, 474].map((x, index) => ({
+      number: index, x, y: index % 2 === 0 ? 205 : 198
+    }));
+    const lobby = {
+      name: 'Main Lobby',
+      platforms: [[0, lobbyFloor, width], ...lobbyDoors.map(({ x, y }) => [x - 27, y, 54])],
+      paint: paintLobby, starsInSky: 84,
+      sky: ['#111327', '#201d39', '#35284c', '#433054'],
+      rock: ['#96b9e7', '#586887', '#383f60', '#272742'],
+      orbit: [378, 71, 34], seed: 351
+    };
+
+    const expansionStart = 7;
+    const expansionEnd = 14;
+    const expansionDoors = Array.from({ length: expansionEnd - expansionStart + 1 }, (_, index) => ({
+      number: expansionStart + index,
+      x: 43 + index * 56 + (index >= 4 ? 34 : 0),
+      y: index % 2 === 0 ? 206 : 198
+    }));
+    const secretLanding = [231, 62, 50];
+    const secretSteps = [[245, 218, 22], [263, 179, 22], [233, 140, 26], [256, 101, 26], secretLanding];
+    const expansionLobby = {
+      name: 'Levels 7–14 Lobby',
+      platforms: [[0, lobbyFloor, width], ...expansionDoors.map(({ x, y }) => [x - 22, y, 44]), ...secretSteps],
+      paint: paintExpansionLobby, starsInSky: 65,
+      sky: ['#0f1b30', '#172b43', '#254458', '#35596a'],
+      rock: ['#a4dfdf', '#58949f', '#3b6577', '#284456'],
+      orbit: [113, 72, 37], seed: 542
+    };
+    const returnGateway = { x: 17, signX: 92, label: 'Back to levels 1-6', enter: () => showLobby(expansionStart - 2) };
+    const expansionGateway = {
+      x: 493, signX: 433, label: `levels ${expansionStart}-${expansionEnd}`,
+      enter: () => showExpansionLobby(undefined, returnGateway.x + 21)
+    };
+    const creatorGateway = { x: 493, signX: 443, label: 'Creator', enter: openCreator };
+
+    const tutorialIndex = -1;
+    const tutorial = {
+      name: 'Star Training', start: [52, 233], portal: [463, 171],
+      blueCoin: [2, 60],
+      intro: 'stars',
+      tip: 'Move with the arrow keys. Press Space to jump to the first star.',
+      platforms: [[0, 233, 124], [143, 212, 91], [254, 192, 84], [355, 171, 157]],
+      pads: [], enemies: [],
+      paint: paintValley, starsInSky: 74,
+      sky: ['#131635', '#24284a', '#3e4268', '#635782'],
+      mountains: ['#4c466a', '#393756', '#2d2b49', '#201f38'],
+      rock: ['#9ec2fa', '#697ba9', '#444f78', '#2a3357'],
+      planet: ['#8f94c7', '#656ba1', '#454974', '#bfbedf'],
+      orbit: [371, 79, 35], seed: 487
+    };
+
+    const secretIndex = levels.length;
+    const secretPartTwoIndex = secretIndex + 1;
+    const creatorIndex = secretPartTwoIndex + 1;
+    const secretLevel = {
+      name: 'Blue Vault', start: [23, 244], portal: [46, 119], difficulty: 4,
+      partnerStart: [486, 245], partnerPortal: [482, 30], intro: 'buttons', dropGuide: 3,
+      tip: 'Use E to relay four switches between the two sides. Bring both characters to their portals.',
+      platforms: [[0, 244, 64], [78, 220, 63], [150, 132, 62], [90, 97, 46],
+        [96, 156, 46], [18, 119, 62], [449, 245, 63], [372, 217, 60],
+        [279, 141, 63], [366, 100, 54], [444, 30, 68]],
+      buttons: [[1, 30, 'yellow'], [8, 31, 'purple'], [4, 23, 'blue'], [9, 44, 'red']],
+      barriers: [[170, 44, 11, 88, 'purple'], [410, 80, 11, 137, 'yellow'],
+        [379, -115, 11, 215, 'blue'], [62, -100, 11, 219, 'red']],
+      wingBoxes: [[0, 46], [6, 15]], crumbling: [2, 9], pads: [], enemies: [7, 9],
+      paint: paintBlueVault, starsInSky: 92,
+      sky: ['#10182d', '#192a52', '#223b68', '#3b5376'],
+      rock: ['#a8c9ff', '#617fae', '#3d537c', '#283a5d'], seed: 1283
+    };
+
+    const secretPartTwo = {
+      name: 'Vault Core', start: [30, 246], portal: [44, 123], difficulty: 4,
+      partnerStart: [484, 247], partnerPortal: [486, 43], intro: 'buttons', dropGuide: 3,
+      tip: 'Start on the right, then switch sides with E to relay the four switches. Reach both portals to finish.',
+      platforms: [[0, 246, 70], [89, 217, 72], [177, 142, 58], [102, 98, 52],
+        [108, 158, 49], [18, 123, 62], [448, 247, 64], [362, 220, 68],
+        [279, 150, 62], [364, 107, 54], [441, 43, 71]],
+      buttons: [[7, 34, 'red'], [1, 43, 'blue'], [8, 32, 'purple'], [4, 24, 'yellow']],
+      barriers: [[107, 78, 11, 139, 'red'], [326, 18, 11, 132, 'blue'],
+        [190, -65, 11, 207, 'purple'], [458, -100, 11, 143, 'yellow']],
+      wingBoxes: [[0, 49], [6, 13]], crumbling: [3, 9], pads: [], enemies: [2, 9],
+      paint: paintVaultCore, starsInSky: 26,
+      sky: ['#15112e', '#25244b', '#3e3566', '#61507d'],
+      rock: ['#c5bfff', '#8a7dbc', '#514a80', '#352f59'], seed: 1397
+    };
+    const secretStages = [secretLevel, secretPartTwo];
+
+    // Introduce each new mechanic with an in-game guide. Add its text and target
+    // here, then set the introductory level's intro to that guide's name.
+    const mechanicGuides = {
+      stars: { text: 'Collect all stars to pass', target: firstPickupTarget },
+      coins: { target: firstPickupTarget },
+      bouncePad: {
+        text: 'Step on the bounce pad to launch',
+        target() {
+          const pad = pads[0];
+          if (pad && !pad.used) return { x: pad.x, y: pad.y - 9 };
+        }
+      },
+      stomp: {
+        text: 'Jump on the enemy from above',
+        target() {
+          const enemy = enemies[0];
+          if (enemy && stomped === 0) return { x: enemy.x, y: enemy.y + 2 };
+        }
+      },
+      buttons: {
+        text: 'Step on a button to open or close its doors',
+        target() {
+          const button = buttons.find(button => !pressedColors.has(button.color));
+          if (button) return { x: button.x, y: button.y - 5 };
+        }
+      },
+      wings: {
+        text: 'Touch the wing box to unlock double jump',
+        target() {
+          const box = wingBoxes.find(box => !box.taken);
+          if (box && !player.wings) return { x: box.x, y: wingBoxY(box) };
+        }
+      },
+      crumbling: {
+        text: 'Orange platforms disappear after you land',
+        target() {
+          const [first, state] = crumblingPlatforms.entries().next().value ?? [];
+          if (first && !state.touched) return { x: first[0] + first[2] / 2, y: first[1] };
+        }
+      },
+      exit: {
+        text: 'Go through the portal to exit',
+        target() {
+          const [x, y] = playerPortal(player);
+          return { x, y: y - 15 };
+        }
+      }
+    };
+
+    const sprite = [
+      '   ooooo    ',
+      '  owwwwwo   ',
+      ' owcccccco  ',
+      ' owcccccdo  ',
+      ' owccdcddo  ',
+      '  oooooooo  ',
+      ' oorrwwrro  ',
+      ' orrwwrrrro ',
+      ' orrrryrrro ',
+      '  orrrrrro  ',
+      '  oooooooo  ',
+      '  oddoddoo  ',
+      '  ooo ooo   '
+    ];
+    const spriteColors = { o: '#211531', w: '#fff0d3', c: '#5be3ee', d: '#487297', r: '#ed637a', y: '#ffd576' };
+    const keys = new Set();
+    const touchPointers = new Map();
+    const leftKeys = ['ArrowLeft', 'KeyA'];
+    const rightKeys = ['ArrowRight', 'KeyD'];
+    const jumpKeys = ['Space', 'ArrowUp', 'KeyW'];
+    const dropKeys = ['ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'];
+    const gameKeys = new Set([...leftKeys, ...rightKeys, ...jumpKeys, ...dropKeys, 'KeyR', 'KeyZ', 'KeyE', 'KeyC', 'Escape']);
+    const step = 1 / 120;
+    const playerDefaults = {
+      x: 0, y: 0, w: 10, h: 13, vx: 0, vy: 0, facing: 1, grounded: false,
+      coyote: 0, buffer: 0, wings: false, airJumpReady: false,
+      standingPlatform: null, droppedPlatform: null, buttonContact: null
+    };
+    const lead = { ...playerDefaults };
+    let player = lead;
+    let partner = null;
+    const totalCoins = levels.reduce((total, item) => total + item.platforms.length - (item.partnerStart ? 2 : 1), 0);
+    const progressKey = 'starhop-cleared-levels';
+    const tutorialKey = 'starhop-tutorial-clear';
+    const secretClearKey = 'starhop-secret-clear';
+    const secretPartTwoKey = 'starhop-secret-part-two-clear';
+    const creatorSaveKey = 'starhop-creator-level';
+    const requiredBlueCoins = [tutorialIndex, ...levels.keys()].map(blueCoinId);
+    const foundBlueCoins = new Set(requiredBlueCoins.filter(id => readProgress(blueCoinSaveKey(id), 1) === 1));
+
+    let levelIndex = null;
+    let level;
+    let clearedLevels = restoreProgress(progressKey, levels.length);
+    let tutorialCleared = restoreProgress(tutorialKey, 1) === 1;
+    let secretCleared = readProgress(secretClearKey, 1) === 1;
+    let secretPartTwoCleared = readProgress(secretPartTwoKey, 1) === 1;
+    let lockedDoorIndex = -1;
+    let pickups;
+    let blueCoin;
+    let collected;
+    let pads;
+    let enemies;
+    let stomped;
+    let buttons;
+    let barriers;
+    let wingBoxes;
+    let crumblingPlatforms;
+    const pressedColors = new Set();
+    let particles = [];
+    let backdrop;
+    let skyStars;
+    let time = 0;
+    let transition = 0;
+    let portalHint = 0;
+    let soundEnabled = true;
+    let audioContext;
+    let expandedView = false;
+    let creatorOpen = false;
+    let creatorDraft;
+    let creatorPlaytest;
+    let creatorLobby = lobby;
+    let creatorTool = 'platform';
+    let creatorColor = 'white';
+    let creatorCursor = null;
+    let creatorStroke = null;
+    let creatorStrokeStart = null;
+    let creatorImportRequest = 0;
+    const creatorHistory = [];
+    const creatorFuture = [];
+    const creatorThemes = {
+      moon: levels[0], aurora: levels[1], galaxy: levels[2], mars: levels[3], crystals: levels[4], station: levels[5],
+      switchyard: levels[6], chromatic: levels[7], hangar: levels[8], reliquary: levels[9], foundry: levels[10],
+      skyfall: levels[11], workshop: levels[12], mirror: levels[13], training: tutorial, mainLobby: lobby,
+      expansionLobby, blueVault: secretLevel, vaultCore: secretPartTwo
+    };
+    const creatorPreviews = new Map();
+    const creatorGrid = 16;
+    const creatorColumns = width / creatorGrid;
+    const creatorRows = height / creatorGrid;
+    const creatorTerrain = ['platform', 'crumble'];
+    const creatorItems = ['coin', 'spring', 'enemy', 'wings'];
+    const creatorMarkerTools = ['start', 'exit', 'partnerStart', 'partnerExit'];
+    const creatorColors = Object.keys(buttonColors);
+
+    function twoDigits(value) { return String(value).padStart(2, '0'); }
+
+    function blueCoinId(index) {
+      if (index === tutorialIndex) return 'tutorial';
+      return String(index + 1);
+    }
+
+    function blueCoinSaveKey(id) { return `starhop-blue-coin-${id}`; }
+
+    function blueCoinCount() { return requiredBlueCoins.filter(id => foundBlueCoins.has(id)).length; }
+
+    function secretUnlocked() { return requiredBlueCoins.every(id => foundBlueCoins.has(id)); }
+
+    function blueCoinProgress() { return `${twoDigits(blueCoinCount())} / ${twoDigits(requiredBlueCoins.length)}`; }
+
+    function isSecretStage(index) { return index === secretIndex || index === secretPartTwoIndex; }
+
+    function difficultyIndex(index) {
+      return isSecretStage(index) ? secretStages[index - secretIndex].difficulty
+        : Math.min(Math.floor(index / 2), difficulties.length - 1);
+    }
+
+    function restoreProgress(key, max) {
+      let progress = readProgress(key, max);
+      // Older versions used a separate key per release. Carry their progress into the shared save.
+      const legacyPrefix = `${key}-`;
+      try {
+        const storage = window.localStorage;
+        for (let i = 0; i < storage.length; i++) {
+          const legacyKey = storage.key(i);
+          if (legacyKey?.startsWith(legacyPrefix)) progress = Math.max(progress, readProgress(legacyKey, max));
+        }
+      } catch {
+        // Continue with the progress available if storage is blocked.
+      }
+      saveProgress(key, progress, max);
+      return progress;
+    }
+
+    function readProgress(key, max) {
+      try {
+        const saved = Number(window.localStorage.getItem(key));
+        if (Number.isInteger(saved) && saved >= 0 && saved <= max) return saved;
+      } catch {
+        // Some browsers block storage for local files. Keep progress for this session.
+      }
+      return 0;
+    }
+
+    function saveProgress(key, value, max) {
+      if (value <= readProgress(key, max)) return;
+      try {
+        window.localStorage.setItem(key, String(value));
+      } catch {
+        // In-memory progress still unlocks the next door.
+      }
+    }
+
+    function recordClear() {
+      if (levelIndex === creatorIndex) return;
+      if (levelIndex === tutorialIndex) {
+        tutorialCleared = true;
+        saveProgress(tutorialKey, 1, 1);
+      } else if (levelIndex === secretIndex) {
+        secretCleared = true;
+        saveProgress(secretClearKey, 1, 1);
+      } else if (levelIndex === secretPartTwoIndex) {
+        secretPartTwoCleared = true;
+        saveProgress(secretPartTwoKey, 1, 1);
+      } else if (levelIndex === clearedLevels) {
+        clearedLevels++;
+        saveProgress(progressKey, clearedLevels, levels.length);
+      }
+    }
+
+    function resetProgress() {
+      const saveKeys = new Set([progressKey, tutorialKey, secretClearKey, secretPartTwoKey, ...requiredBlueCoins.map(blueCoinSaveKey),
+        blueCoinSaveKey('secret')]);
+      try {
+        const storage = window.localStorage;
+        for (let i = 0; i < storage.length; i++) {
+          const key = storage.key(i);
+          if (key?.startsWith(`${progressKey}-`) || key?.startsWith(`${tutorialKey}-`)) saveKeys.add(key);
+        }
+        for (const key of saveKeys) storage.removeItem(key);
+      } catch {
+        // Reset the running game even when browser storage is unavailable.
+      }
+      clearedLevels = 0;
+      tutorialCleared = false;
+      secretCleared = false;
+      secretPartTwoCleared = false;
+      foundBlueCoins.clear();
+      showLobby(tutorialIndex, 'Progress reset');
+    }
+
+    function setTeam(start, partnerStart) {
+      Object.assign(lead, playerDefaults, { start, minX: 0, maxX: partnerStart ? width / 2 : width });
+      player = lead;
+      partner = partnerStart ? { ...playerDefaults, start: partnerStart, minX: width / 2, maxX: width } : null;
+    }
+
+    function playerPortal(actor) { return actor === partner ? level.partnerPortal : level.portal; }
+
+    function spawnPlayer(actor = player) {
+      const [x, y] = actor.start;
+      actor.x = x - actor.w / 2;
+      actor.y = y - actor.h;
+      actor.vx = 0;
+      actor.vy = 0;
+      const laneCenter = (actor.minX + actor.maxX) / 2;
+      const directionPoint = partner ? laneCenter : levelIndex === creatorIndex ? level.portal[0] : level.platforms[1][0];
+      actor.facing = levelIndex === null ? 1 : Math.sign(directionPoint - x) || 1;
+      actor.standingPlatform = level.platforms.find(platform => platform[1] === y
+        && actor.x + actor.w > platform[0] && actor.x < platform[0] + platform[2]
+        && crumblingPlatforms.get(platform)?.phase !== 'gone') ?? null;
+      actor.droppedPlatform = null;
+      actor.buttonContact = null;
+      actor.grounded = actor.standingPlatform !== null;
+      actor.coyote = 0.09;
+      actor.buffer = 0;
+      actor.airJumpReady = actor.wings;
+    }
+
+    function returnToStart() {
+      clearControls();
+      particles = [];
+      transition = 0;
+      portalHint = 0;
+      lockedDoorIndex = -1;
+      spawnPlayer(lead);
+      if (partner) spawnPlayer(partner);
+    }
+
+    function updateSceneHud() {
+      const inLobby = levelIndex === null;
+      const playtesting = levelIndex === creatorIndex;
+      const textFree = level.textFree === true;
+      gameMain.classList.toggle('text-free', textFree);
+      restartButton.title = textFree ? '' : 'Return to the level start (R)';
+      lobbyButton.title = textFree ? '' : `Return to the ${playtesting ? 'creator' : 'lobby'} (Esc)`;
+      lobbyButtonLabel.textContent = playtesting ? 'Editor' : 'Lobby';
+      lobbyControlLabel.textContent = lobbyButtonLabel.textContent;
+      lobbyButton.setAttribute('aria-label', lobbyButtonLabel.textContent);
+      levelStatus.hidden = inLobby;
+      levelObjectives.hidden = inLobby;
+      difficulty.hidden = inLobby || levelIndex === tutorialIndex || playtesting;
+      lobbyStatus.hidden = !inLobby;
+      lobbyProgress.hidden = !inLobby;
+      lobbyButton.hidden = inLobby;
+      lobbyControl.hidden = inLobby;
+      dropControl.hidden = inLobby;
+      switchControl.hidden = !partner;
+      touchDrop.hidden = inLobby;
+      touchSwitch.hidden = !partner;
+      creatorButton.hidden = !inLobby || !creatorUnlocked() || creatorOpen;
+    }
+
+    function showLobby(index = tutorialCleared ? clearedLevels : tutorialIndex, notice = '') {
+      const door = lobbyDoors[Math.min(index + 1, lobbyDoors.length - 1)];
+      const tip = tutorialCleared ? 'Clear a level to unlock the next door. You can replay any open level.'
+        : 'Finish the tutorial to unlock level 1.';
+      enterLobby(lobby, door.x, notice, tip);
+    }
+
+    function showExpansionLobby(notice = `Levels ${expansionStart}-${expansionEnd}`, x = width / 2) {
+      const tip = secretUnlocked() ? 'The Secret Level door is open.'
+        : 'Find the blue coin in every level to open the Secret Level.';
+      enterLobby(expansionLobby, x, notice, `${tip} Use the back portal to return to levels 1-6.`);
+    }
+
+    function enterLobby(room, x, notice, tip) {
+      levelIndex = null;
+      level = room;
+      setTeam([x, lobbyFloor]);
+      pickups = [];
+      blueCoin = null;
+      pads = [];
+      enemies = [];
+      buttons = [];
+      barriers = [];
+      wingBoxes = [];
+      crumblingPlatforms = new Map();
+      pressedColors.clear();
+      collected = 0;
+      stomped = 0;
+      updateSceneHud();
+      nameOutput.textContent = notice;
+      clearedOutput.value = `${twoDigits(clearedLevels)} / ${twoDigits(levels.length)}`;
+      blueCoinOutput.value = blueCoinProgress();
+      mechanics.textContent = tip;
+      message.textContent = ['Lobby', notice, mechanics.textContent].filter(Boolean).join('. ');
+      makeBackdrop();
+      returnToStart();
+    }
+
+    function loadLevel(index) {
+      levelIndex = index;
+      const inTutorial = index === tutorialIndex;
+      const inSecret = isSecretStage(index);
+      const playtesting = index === creatorIndex;
+      level = inTutorial ? tutorial : inSecret ? secretStages[index - secretIndex] : playtesting ? creatorPlaytest : levels[index];
+      setTeam(level.start, level.partnerStart);
+      collected = 0;
+      stomped = 0;
+      const starts = partner ? [level.start, level.partnerStart] : [level.start];
+      const exits = partner ? [level.portal, level.partnerPortal] : [level.portal];
+      pickups = playtesting ? level.coins.map(([x, y]) => ({ x, y, taken: false, star: false }))
+        : level.platforms.flatMap(([x, y, w], platformIndex) => {
+          const onPlatform = ([px, py]) => py === y && px >= x && px < x + w;
+          if (starts.some(onPlatform)) return [];
+          const exit = exits.find(onPlatform);
+          let pickupX = Math.floor(x + w / 2);
+          if (exit) {
+            const approach = Math.sign(level.platforms[platformIndex - 1][0] - x);
+            pickupX = Math.max(x + 10, Math.min(x + w - 10, exit[0] + approach * (inTutorial ? 44 : 22)));
+          }
+          return [{ x: pickupX, y: y - 20, taken: false, star: inTutorial || (inSecret && x >= width / 2) }];
+        });
+      blueCoin = null;
+      const coinId = blueCoinId(index);
+      if (level.blueCoin && !foundBlueCoins.has(coinId)) {
+        const [platformIndex, offset] = level.blueCoin;
+        const [x, y] = level.platforms[platformIndex];
+        blueCoin = { id: coinId, x: x + offset, y: y - 21 };
+      }
+      pads = level.pads.map(([platformIndex, offset]) => {
+        const [x, y] = level.platforms[platformIndex];
+        return { x: x + offset, y, flash: 0, used: false };
+      });
+      enemies = level.enemies.map((placement, index) => {
+        const [platformIndex, offset] = Array.isArray(placement) ? placement : [placement];
+        const [x, y, w] = level.platforms[platformIndex];
+        const center = x + (offset ?? w / 2);
+        const range = Math.max(0, Math.min(20, center - x - 14, x + w - center - 14));
+        return { x: center, y: y - 10, floor: y, min: center - range, max: center + range,
+          direction: index % 2 === 0 ? 1 : -1, speed: 22 + index * 3, defeated: false };
+      });
+      buttons = (level.buttons ?? []).map(([platformIndex, offset, color]) => {
+        const [x, y] = level.platforms[platformIndex];
+        return { x: x + offset, y, color };
+      });
+      barriers = (level.barriers ?? []).map(([x, y, w, h, color]) => ({ x, y, w, h, color }));
+      crumblingPlatforms = new Map((level.crumbling ?? []).map(index => [level.platforms[index],
+        { phase: 'solid', remaining: 0, touched: false }]));
+      const boxLocations = level.wingBoxes ?? (level.wingBox ? [level.wingBox] : []);
+      wingBoxes = boxLocations.map(([platformIndex, offset]) => {
+        const [x, y] = level.platforms[platformIndex];
+        return { x: x + offset, y: y - 12, taken: false };
+      });
+      pressedColors.clear();
+      updateSceneHud();
+      nameOutput.textContent = level.name;
+      levelLabel.textContent = inTutorial ? 'TUTORIAL' : inSecret ? `SECRET ${index - secretIndex + 1}`
+        : playtesting ? 'PLAYTEST' : 'LEVEL';
+      levelOutput.hidden = inTutorial || inSecret || playtesting;
+      pickupIcon.className = inTutorial ? 'star-icon' : 'coin-icon';
+      pickupLabel.textContent = inTutorial ? 'STARS' : inSecret ? 'PICKUPS' : 'COINS';
+      mechanics.textContent = level.tip ?? '';
+      enemyObjective.hidden = enemies.length === 0;
+      buttonObjective.hidden = buttons.length === 0;
+      if (inTutorial) {
+        message.textContent = `Tutorial. ${level.name}. ${level.tip}`;
+      } else if (playtesting) {
+        message.textContent = `Playtest. ${level.name}. Escape returns to the creator.`;
+      } else {
+        levelOutput.value = `${twoDigits(index + 1)} / ${twoDigits(levels.length)}`;
+        const rank = difficultyIndex(index);
+        const [difficultyName, difficultyColor] = difficulties[rank];
+        difficultyOutput.value = difficultyName;
+        difficulty.style.setProperty('--difficulty-color', difficultyColor);
+        difficulty.style.setProperty('--difficulty-filled', `${(rank + 1) / difficulties.length * 100}%`);
+        message.textContent = [inSecret ? `Secret level ${index - secretIndex + 1}` : `Level ${index + 1}`,
+          level.name, difficultyName, level.tip]
+          .filter(Boolean).join('. ');
+      }
+      updateCounters();
+      makeBackdrop();
+      returnToStart();
+    }
+
+    function updateCounters() {
+      pickupOutput.value = `${twoDigits(collected)} / ${twoDigits(pickups.length)}`;
+      enemyOutput.value = `${twoDigits(stomped)} / ${twoDigits(enemies.length)}`;
+      const pressedCount = buttons.filter(button => pressedColors.has(button.color)).length;
+      buttonOutput.value = `${twoDigits(pressedCount)} / ${twoDigits(buttons.length)}`;
+    }
+
+    function portalOpen() {
+      return levelIndex !== null && collected === pickups.length && stomped === enemies.length
+        && buttons.every(button => pressedColors.has(button.color));
+    }
+
+    function doorIsOpen(index) {
+      return index === tutorialIndex || (tutorialCleared && index < levels.length && index <= clearedLevels);
+    }
+
+    function activeLobbyDoors() { return level === expansionLobby ? expansionDoors : lobbyDoors; }
+
+    function activeLobbyGateways() {
+      if (level === expansionLobby) return creatorUnlocked() ? [returnGateway, creatorGateway] : [returnGateway];
+      return tutorialCleared && clearedLevels >= expansionStart - 1 ? [expansionGateway] : [];
+    }
+
+    function touchLobbyDoor(centerX) {
+      if (!player.grounded) return;
+      const gateway = player.y + player.h === lobbyFloor
+        ? activeLobbyGateways().find(gate => Math.abs(centerX - gate.x) < 10) : undefined;
+      if (gateway) {
+        gateway.enter();
+        tone([[440, 0, 0.1], [660, 0.07, 0.16]]);
+        return;
+      }
+      if (level === expansionLobby && player.standingPlatform === secretLanding
+          && Math.abs(centerX - secretDoorX()) < 11) {
+        if (secretUnlocked()) {
+          loadLevel(secretCleared && !secretPartTwoCleared ? secretPartTwoIndex : secretIndex);
+          tone([[440, 0, 0.1], [660, 0.07, 0.16]]);
+        } else {
+          const notice = `Secret Level. Blue coins ${blueCoinProgress()}.`;
+          if (message.textContent !== notice) message.textContent = notice;
+        }
+        return;
+      }
+      const door = activeLobbyDoors().find(door => player.y + player.h === door.y && Math.abs(centerX - door.x) < 14);
+      if (!door) return;
+      const index = door.number - 1;
+      if (doorIsOpen(index)) {
+        loadLevel(index);
+        tone([[440, 0, 0.1], [660, 0.07, 0.16]]);
+      } else {
+        if (lockedDoorIndex !== door.number || portalHint === 0) message.textContent = lockedDoorMessage(door.number);
+        lockedDoorIndex = door.number;
+        portalHint = 1.65;
+      }
+    }
+
+    function lockedDoorMessage(doorIndex) {
+      if (doorIndex > levels.length) return `Level ${doorIndex} is coming soon`;
+      if (!tutorialCleared) return 'Complete the tutorial to unlock level 1';
+      return `Clear level ${doorIndex - 1} to unlock level ${doorIndex}`;
+    }
+
+    function returnToLobby() {
+      if (levelIndex === creatorIndex) openCreator();
+      else if (levelIndex >= expansionStart - 1) showExpansionLobby();
+      else showLobby(levelIndex);
+    }
+
+    function creatorUnlocked() { return clearedLevels >= levels.length; }
+
+    function creatorCell(column, row) { return row * creatorColumns + column; }
+
+    function creatorPoint(cell) {
+      return [(cell % creatorColumns + 0.5) * creatorGrid, Math.floor(cell / creatorColumns) * creatorGrid];
+    }
+
+    function validCreatorCell(cell) {
+      return Number.isInteger(cell) && cell >= creatorColumns && cell < creatorColumns * creatorRows;
+    }
+
+    function creatorSide(cell) { return cell % creatorColumns < creatorColumns / 2 ? 0 : 1; }
+
+    function validCreatorMarker(cell, side) {
+      return validCreatorCell(cell) && cell >= 2 * creatorColumns && (side === undefined || creatorSide(cell) === side);
+    }
+
+    function creatorMarkers() { return creatorDraft.twoCharacters ? creatorDraft.split : creatorDraft; }
+
+    function makeStarterDraft() {
+      const tiles = {};
+      for (const [row, first, last] of [[15, 0, 6], [13, 8, 12], [11, 14, 19], [9, 22, 27]]) {
+        for (let column = first; column <= last; column++) tiles[creatorCell(column, row)] = 'platform';
+      }
+      return { name: 'My Level', tiles, items: { [creatorCell(10, 13)]: 'coin', [creatorCell(17, 11)]: 'coin' },
+        buttons: {}, walls: {}, start: creatorCell(2, 15), exit: creatorCell(25, 9), theme: 'moon',
+        twoCharacters: false, split: null };
+    }
+
+    function normalizeCreatorDraft(draft) {
+      if (typeof draft?.name !== 'string' || !draft.tiles || typeof draft.tiles !== 'object' || Array.isArray(draft.tiles)) return null;
+      const slots = (cells, types) => Object.fromEntries(Object.entries(cells ?? {})
+        .filter(([cell, type]) => validCreatorCell(Number(cell)) && types.includes(type)));
+      const split = draft.split && typeof draft.split === 'object' && !Array.isArray(draft.split)
+        ? Object.fromEntries(creatorMarkerTools.map((tool, i) => {
+          const cell = draft.split[tool];
+          return [tool, validCreatorMarker(cell, i < 2 ? 0 : 1) ? cell : null];
+        })) : null;
+      return { name: draft.name.slice(0, 32), tiles: slots(draft.tiles, creatorTerrain),
+        items: slots(draft.items, creatorItems), buttons: slots(draft.buttons, creatorColors),
+        walls: slots(draft.walls, creatorColors), start: validCreatorCell(draft.start) ? draft.start : null,
+        exit: validCreatorCell(draft.exit) ? draft.exit : null,
+        theme: Object.hasOwn(creatorThemes, draft.theme) ? draft.theme : 'moon',
+        twoCharacters: draft.twoCharacters === true && split !== null, split };
+    }
+
+    function readCreatorDraft() {
+      try {
+        return normalizeCreatorDraft(JSON.parse(window.localStorage.getItem(creatorSaveKey))) ?? makeStarterDraft();
+      } catch {
+        // A missing or unreadable draft starts with the sample layout.
+        return makeStarterDraft();
+      }
+    }
+
+    function saveCreatorDraft(notice = 'Saved in this browser') {
+      try {
+        window.localStorage.setItem(creatorSaveKey, JSON.stringify(creatorDraft));
+        creatorStatus.textContent = notice;
+      } catch {
+        creatorStatus.textContent = 'Browser storage unavailable. Changes are saved for this session.';
+      }
+    }
+
+    function syncCreatorDraftFields() {
+      creatorName.value = creatorDraft.name;
+      creatorBackground.value = creatorDraft.theme;
+      const twoCharacters = creatorDraft.twoCharacters;
+      creatorSplit.setAttribute('aria-pressed', String(twoCharacters));
+      creatorStartTool.textContent = twoCharacters ? 'Start 1' : 'Start';
+      creatorExitTool.textContent = twoCharacters ? 'Portal 1' : 'Portal';
+      creatorPartnerStartTool.hidden = !twoCharacters;
+      creatorPartnerExitTool.hidden = !twoCharacters;
+      if (!twoCharacters && (creatorTool === 'partnerStart' || creatorTool === 'partnerExit')) creatorTool = 'platform';
+      syncCreatorTools();
+      updateCreatorHistory();
+    }
+
+    function syncCreatorTools() {
+      creatorPalette.hidden = creatorTool !== 'button' && creatorTool !== 'wall';
+      creatorHelp.textContent = creatorTool === 'wall' ? 'Drag to stack wall tiles. Match them with a button of the same color.'
+        : creatorTool === 'button' ? 'Place a button on a platform. It toggles all walls of its color.'
+          : creatorDraft.twoCharacters ? 'Place Start 1 and Portal 1 on the left, and Start 2 and Portal 2 on the right. Press E during play.'
+            : 'Click to place. Drag to paint platforms. On the grid, use arrows and Space to build.';
+      for (const option of creatorTools.querySelectorAll('button')) {
+        option.setAttribute('aria-pressed', String(option.dataset.tool === creatorTool));
+      }
+    }
+
+    function makeCreatorSplitMarkers() {
+      const { tiles, items, buttons: switches, walls, start, exit } = creatorDraft;
+      const lane = side => {
+        const base = side * creatorColumns / 2;
+        const open = Object.keys(tiles).map(Number).filter(cell => validCreatorMarker(cell, side)
+          && tiles[cell] === 'platform' && !items[cell] && !switches[cell] && !walls[cell - creatorColumns]);
+        const laneStart = validCreatorMarker(start, side) ? start : open.filter(cell => cell !== exit).at(-1)
+          ?? creatorCell(base + 2, 15);
+        const laneExit = validCreatorMarker(exit, side) && exit !== laneStart ? exit
+          : open.find(cell => cell !== laneStart) ?? creatorCell(base + 7, 13);
+        const distinctExit = laneExit === laneStart ? creatorCell(base + 6, 12) : laneExit;
+        tiles[laneStart] = 'platform';
+        tiles[distinctExit] = 'platform';
+        return [laneStart, distinctExit];
+      };
+      const [leftStart, leftExit] = lane(0);
+      const [partnerStart, partnerExit] = lane(1);
+      return { start: leftStart, exit: leftExit, partnerStart, partnerExit };
+    }
+
+    function toggleCreatorSplit() {
+      finishCreatorStroke();
+      const before = JSON.stringify(creatorDraft);
+      creatorDraft.twoCharacters = !creatorDraft.twoCharacters;
+      if (creatorDraft.twoCharacters) creatorDraft.split ??= makeCreatorSplitMarkers();
+      recordCreatorEdit(before);
+      syncCreatorDraftFields();
+      drawCreator();
+    }
+
+    function updateCreatorHistory() {
+      creatorUndo.disabled = creatorHistory.length === 0;
+      creatorRedo.disabled = creatorFuture.length === 0;
+    }
+
+    function recordCreatorEdit(before, notice) {
+      if (before === JSON.stringify(creatorDraft)) return false;
+      creatorHistory.push(before);
+      if (creatorHistory.length > 60) creatorHistory.shift();
+      creatorFuture.length = 0;
+      updateCreatorHistory();
+      saveCreatorDraft(notice);
+      return true;
+    }
+
+    function finishCreatorStroke() {
+      creatorStroke = null;
+      if (creatorStrokeStart === null) return;
+      recordCreatorEdit(creatorStrokeStart);
+      creatorStrokeStart = null;
+    }
+
+    function eraseCreatorLayout() {
+      if (!creatorOpen) return;
+      finishCreatorStroke();
+      const before = JSON.stringify(creatorDraft);
+      Object.assign(creatorDraft, { tiles: {}, items: {}, buttons: {}, walls: {}, start: null, exit: null });
+      if (creatorDraft.split) {
+        for (const tool of creatorMarkerTools) creatorDraft.split[tool] = null;
+      }
+      if (recordCreatorEdit(before, 'Grid cleared. Undo to restore it.')) drawCreator();
+    }
+
+    function stepCreatorHistory(source, target) {
+      finishCreatorStroke();
+      if (!source.length) return;
+      target.push(JSON.stringify(creatorDraft));
+      creatorDraft = JSON.parse(source.pop());
+      syncCreatorDraftFields();
+      saveCreatorDraft();
+      drawCreator();
+    }
+
+    async function importCreatorLevel(file) {
+      const request = ++creatorImportRequest;
+      if (!file) return;
+      if (file.size > 128 * 1024) {
+        creatorStatus.textContent = 'This level file is too large.';
+        return;
+      }
+      try {
+        const content = JSON.parse(await file.text());
+        if (!creatorOpen || request !== creatorImportRequest) return;
+        const draft = content?.format === 'starhop-level' && content.version === 1 ? normalizeCreatorDraft(content.draft) : null;
+        if (!draft) throw new Error('Invalid level file');
+        finishCreatorStroke();
+        const before = JSON.stringify(creatorDraft);
+        creatorDraft = draft;
+        if (!recordCreatorEdit(before, 'Level imported and saved')) creatorStatus.textContent = 'That file matches this draft.';
+        syncCreatorDraftFields();
+        drawCreator();
+      } catch {
+        if (creatorOpen && request === creatorImportRequest) creatorStatus.textContent = 'Choose a STARHOP level file exported from the Creator.';
+      }
+    }
+
+    function exportCreatorLevel() {
+      finishCreatorStroke();
+      const file = JSON.stringify({ format: 'starhop-level', version: 1, draft: creatorDraft }, null, 2);
+      const url = URL.createObjectURL(new Blob([file], { type: 'application/json' }));
+      const link = document.createElement('a');
+      const name = creatorDraft.name.trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+      link.href = url;
+      link.download = `${name || 'starhop-level'}.starhop.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      creatorStatus.textContent = 'Level file exported.';
+    }
+
+    function showCreatorPanel(show) {
+      if (!show) {
+        finishCreatorStroke();
+        creatorImportRequest++;
+      }
+      creatorOpen = show;
+      creatorPanel.hidden = !show;
+      gameMain.classList.toggle('creator-mode', show);
+      clearControls();
+      creatorStroke = null;
+    }
+
+    function openCreator(notice = '') {
+      if (!creatorUnlocked()) return;
+      if (levelIndex === null) creatorLobby = level;
+      else if (levelIndex !== creatorIndex) creatorLobby = levelIndex >= expansionStart - 1 ? expansionLobby : lobby;
+      creatorDraft ??= readCreatorDraft();
+      syncCreatorDraftFields();
+      creatorStatus.textContent = notice || 'Changes save in this browser';
+      creatorButton.hidden = true;
+      showCreatorPanel(true);
+      drawCreator();
+      creatorCanvas.focus({ preventScroll: true });
+    }
+
+    function closeCreator() {
+      showCreatorPanel(false);
+      if (creatorLobby === expansionLobby) showExpansionLobby();
+      else showLobby();
+    }
+
+    function editCreatorCell(cell) {
+      if (!validCreatorCell(cell)) return false;
+      const { tiles, items, buttons: switches, walls, twoCharacters, split } = creatorDraft;
+      const markerSets = split ? [creatorDraft, split] : [creatorDraft];
+      const markers = creatorMarkers();
+      const atMarker = creatorMarkerTools.some(tool => markers[tool] === cell);
+      if (creatorTool === 'erase') {
+        delete tiles[cell];
+        delete items[cell];
+        delete switches[cell];
+        delete walls[cell];
+        for (const set of markerSets) {
+          for (const tool of creatorMarkerTools) if (set[tool] === cell) set[tool] = null;
+        }
+      } else if (creatorTerrain.includes(creatorTool)) {
+        const supportsMarker = markerSets.some(set => creatorMarkerTools.some(tool => set[tool] === cell));
+        tiles[cell] = supportsMarker ? 'platform' : creatorTool;
+      } else if (creatorTool === 'wall') {
+        walls[cell] = creatorColor;
+      } else if (creatorMarkerTools.includes(creatorTool)) {
+        const secondPlayer = creatorTool === 'partnerStart' || creatorTool === 'partnerExit';
+        if (secondPlayer && !twoCharacters) return false;
+        const side = twoCharacters ? Number(secondPlayer) : undefined;
+        if (!validCreatorMarker(cell, side)) {
+          creatorStatus.textContent = twoCharacters
+            ? `Place this marker below the top row on the ${secondPlayer ? 'right' : 'left'} half.`
+            : 'Place the start and portal below the top row.';
+          return false;
+        }
+        if (atMarker && cell !== markers[creatorTool]) {
+          creatorStatus.textContent = 'Place the start and portal on separate cells below the top row.';
+          return false;
+        }
+        markers[creatorTool] = cell;
+        tiles[cell] = 'platform';
+        delete items[cell];
+        delete switches[cell];
+      } else {
+        if (atMarker) {
+          creatorStatus.textContent = 'Choose a cell away from the start or portal.';
+          return false;
+        }
+        if (cell < 2 * creatorColumns) {
+          creatorStatus.textContent = 'Place items below the top row so they stay visible.';
+          return false;
+        }
+        if (creatorTool === 'button') {
+          switches[cell] = creatorColor;
+          tiles[cell] ??= 'platform';
+          delete items[cell];
+          return true;
+        }
+        if (creatorTool === 'wings') {
+          for (const [previous, item] of Object.entries(items)) {
+            if (item === 'wings' && (!twoCharacters || creatorSide(Number(previous)) === creatorSide(cell))) delete items[previous];
+          }
+        }
+        items[cell] = creatorTool;
+        delete switches[cell];
+        if (creatorTool !== 'coin') tiles[cell] ??= 'platform';
+      }
+      return true;
+    }
+
+    function compileCreatorDraft() {
+      const { name, tiles, items, buttons: switches, walls, theme, twoCharacters } = creatorDraft;
+      const { start, exit, partnerStart, partnerExit } = creatorMarkers();
+      const markerCells = twoCharacters ? [start, exit, partnerStart, partnerExit] : [start, exit];
+      if (new Set(markerCells).size !== markerCells.length || markerCells.some((cell, index) =>
+        !validCreatorMarker(cell, twoCharacters ? Math.floor(index / 2) : undefined) || tiles[cell] !== 'platform')) {
+        creatorStatus.textContent = twoCharacters ? 'Place a start and a portal for each character before playing.'
+          : 'Place a start and a portal on separate platforms before playing.';
+        return null;
+      }
+
+      const platforms = [];
+      const crumbling = [];
+      const supports = new Map();
+      for (let row = 1; row < creatorRows; row++) {
+        for (let column = 0; column < creatorColumns;) {
+          const first = column;
+          const terrain = tiles[creatorCell(column++, row)];
+          if (!terrain) continue;
+          const end = twoCharacters && first < creatorColumns / 2 ? creatorColumns / 2 : creatorColumns;
+          const index = platforms.length;
+          supports.set(creatorCell(first, row), index);
+          while (column < end && tiles[creatorCell(column, row)] === terrain) {
+            supports.set(creatorCell(column++, row), index);
+          }
+          platforms.push([first * creatorGrid, row * creatorGrid, (column - first) * creatorGrid]);
+          if (terrain === 'crumble') crumbling.push(index);
+        }
+      }
+
+      const coins = [];
+      const pads = [];
+      const enemies = [];
+      const wingBoxes = [];
+      for (const [cell, tool] of Object.entries(items)) {
+        const [x, y] = creatorPoint(Number(cell));
+        if (tool === 'coin') {
+          coins.push([x, y - 20]);
+          continue;
+        }
+        const index = supports.get(Number(cell));
+        if (index === undefined) continue;
+        const position = [index, x - platforms[index][0]];
+        if (tool === 'spring') pads.push(position);
+        if (tool === 'enemy') enemies.push(position);
+        if (tool === 'wings') wingBoxes.push(position);
+      }
+
+      const buttons = [];
+      for (const [cell, color] of Object.entries(switches)) {
+        const index = supports.get(Number(cell));
+        if (index !== undefined) buttons.push([index, creatorPoint(Number(cell))[0] - platforms[index][0], color]);
+      }
+      const barriers = compileCreatorWalls(walls);
+      const startPoint = creatorPoint(start);
+      const partnerStartPoint = twoCharacters ? creatorPoint(partnerStart) : undefined;
+      if ([startPoint, partnerStartPoint].filter(Boolean).some(([px, py]) => barriers.some(([x, y, w, h]) =>
+        px + playerDefaults.w / 2 > x && px - playerDefaults.w / 2 < x + w && py > y && py - playerDefaults.h < y + h))) {
+        creatorStatus.textContent = 'Move the wall away from the start before playing.';
+        return null;
+      }
+
+      const { paint, starsInSky, sky, rock, mountains, planet, orbit, seed } = creatorThemes[theme];
+      return { paint, starsInSky, sky, rock, mountains, planet, orbit, seed, name: name.trim() || 'My Level',
+        start: startPoint, portal: creatorPoint(exit), partnerStart: partnerStartPoint,
+        partnerPortal: twoCharacters ? creatorPoint(partnerExit) : undefined,
+        platforms, crumbling, coins, pads, enemies, wingBoxes, buttons, barriers };
+    }
+
+    function compileCreatorWalls(walls) {
+      const barriers = [];
+      for (let column = 0; column < creatorColumns; column++) {
+        for (let row = 1; row < creatorRows;) {
+          const first = row;
+          const color = walls[creatorCell(column, row++)];
+          if (!color) continue;
+          while (row < creatorRows && walls[creatorCell(column, row)] === color) row++;
+          barriers.push([column * creatorGrid, first * creatorGrid, creatorGrid, (row - first) * creatorGrid, color]);
+        }
+      }
+      return barriers;
+    }
+
+    function playCreatorLevel() {
+      if (!creatorOpen) return;
+      const layout = compileCreatorDraft();
+      if (!layout) return;
+      creatorPlaytest = layout;
+      saveCreatorDraft();
+      showCreatorPanel(false);
+      loadLevel(creatorIndex);
+    }
+
+    function drawCreator() {
+      const c = creatorContext;
+      const { theme } = creatorDraft;
+      const scene = creatorThemes[theme];
+      if (!creatorPreviews.has(theme)) creatorPreviews.set(theme, buildBackdrop(scene).image);
+      c.drawImage(creatorPreviews.get(theme), 0, 0);
+      c.fillStyle = '#100a2266';
+      c.fillRect(0, 0, width, height);
+      c.fillStyle = '#d4bbeb29';
+      for (let x = 0; x < width; x += creatorGrid) c.fillRect(x, 0, 1, height);
+      for (let y = creatorGrid; y < height; y += creatorGrid) c.fillRect(0, y, width, 1);
+
+      for (const [cell, terrain] of Object.entries(creatorDraft.tiles)) {
+        const [x, y] = creatorPoint(Number(cell));
+        c.fillStyle = terrain === 'crumble' ? '#e87929' : scene.rock[1];
+        c.fillRect(x - 8, y, 16, 7);
+        c.fillStyle = terrain === 'crumble' ? '#ffb35a' : scene.rock[0];
+        c.fillRect(x - 8, y, 16, 1);
+        if (terrain === 'crumble') {
+          c.fillStyle = '#36a9ff';
+          c.fillRect(x - 4, y + 3, 3, 2);
+          c.fillRect(x + 3, y + 4, 3, 2);
+        }
+      }
+
+      c.font = 'bold 8px Consolas, monospace';
+      c.textAlign = 'center';
+      for (const [cell, color] of Object.entries(creatorDraft.walls)) {
+        const [x, y] = creatorPoint(Number(cell));
+        const { light, shadow, mark } = buttonColors[color];
+        c.fillStyle = shadow;
+        c.fillRect(x - 7, y + 1, 15, 15);
+        c.fillStyle = light;
+        c.fillRect(x - 7, y + 1, 1, 15);
+        c.fillRect(x + 7, y + 1, 1, 15);
+        c.fillText(mark, x, y + 11);
+      }
+      for (const [cell, color] of Object.entries(creatorDraft.buttons)) {
+        const [x, y] = creatorPoint(Number(cell));
+        const { light, shadow, mark } = buttonColors[color];
+        c.fillStyle = shadow;
+        c.fillRect(x - 7, y - 3, 14, 3);
+        c.fillStyle = light;
+        c.fillRect(x - 6, y - 5, 12, 2);
+        c.fillText(mark, x, y - 8);
+      }
+
+      for (const [cell, tool] of Object.entries(creatorDraft.items)) {
+        const [x, y] = creatorPoint(Number(cell));
+        if (tool === 'coin') {
+          c.fillStyle = '#ffd584';
+          c.fillRect(x - 3, y - 23, 7, 9);
+          c.fillStyle = '#fff2b5';
+          c.fillRect(x, y - 22, 1, 6);
+        } else if (tool === 'spring') {
+          c.fillStyle = '#9bffcc';
+          c.fillRect(x - 6, y - 12, 12, 3);
+          c.fillRect(x - 6, y - 2, 12, 2);
+          c.fillRect(x - 2, y - 8, 4, 6);
+        } else {
+          c.fillStyle = tool === 'enemy' ? '#ff8a98' : '#8edbff';
+          c.fillRect(x - 5, y - (tool === 'enemy' ? 8 : 13), 10, 8);
+          c.fillStyle = '#211730';
+          c.fillRect(x - 3, y - (tool === 'enemy' ? 6 : 11), 2, 2);
+          c.fillRect(x + 2, y - (tool === 'enemy' ? 6 : 11), 2, 2);
+        }
+      }
+
+      const { start, exit, partnerStart, partnerExit } = creatorMarkers();
+      const twoCharacters = creatorDraft.twoCharacters;
+      const markers = twoCharacters ? [[start, 'START 1', '#fff1d2'], [exit, 'EXIT 1', '#9bffe5'],
+        [partnerStart, 'START 2', '#a9dbff'], [partnerExit, 'EXIT 2', '#b8c5ff']]
+        : [[start, 'START', '#fff1d2'], [exit, 'EXIT', '#9bffe5']];
+      if (twoCharacters) {
+        c.fillStyle = '#100a22';
+        c.fillRect(width / 2 - 2, 0, 4, height);
+        c.fillStyle = '#a9dbff';
+        c.fillRect(width / 2 - 1, 0, 2, height);
+        c.fillText('LEFT', width / 4, 12);
+        c.fillText('RIGHT', 3 * width / 4, 12);
+      }
+      for (const [cell, label, color] of markers) {
+        if (cell === null) continue;
+        const [x, y] = creatorPoint(cell);
+        c.fillStyle = color;
+        c.fillRect(x - 5, y - 13, 10, 13);
+        c.fillStyle = '#28203a';
+        c.fillRect(x - 3, y - 11, 6, 9);
+        c.fillStyle = color;
+        c.fillText(label, Math.max(15, Math.min(width - 15, x)), y - 17);
+      }
+      if (creatorCursor !== null) {
+        const [x, y] = creatorPoint(creatorCursor);
+        c.strokeStyle = '#ffd584';
+        c.strokeRect(x - 7.5, y + 0.5, 15, 15);
+      }
+    }
+
+    function creatorPointerCell(event) {
+      const bounds = creatorCanvas.getBoundingClientRect();
+      const column = Math.floor((event.clientX - bounds.left) * creatorColumns / bounds.width);
+      const row = Math.floor((event.clientY - bounds.top) * creatorRows / bounds.height);
+      if (column < 0 || column >= creatorColumns || row < 1 || row >= creatorRows) return null;
+      return creatorCell(column, row);
+    }
+
+    function paintCreatorStroke(from, to) {
+      const fromColumn = from % creatorColumns;
+      const fromRow = Math.floor(from / creatorColumns);
+      const dx = to % creatorColumns - fromColumn;
+      const dy = Math.floor(to / creatorColumns) - fromRow;
+      const steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+      for (let i = 1; i <= steps; i++) {
+        editCreatorCell(creatorCell(fromColumn + Math.round(dx * i / steps), fromRow + Math.round(dy * i / steps)));
+      }
+      saveCreatorDraft();
+    }
+
+    function tone(notes) {
+      if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+      const start = audioContext.currentTime;
+      notes.forEach(([frequency, offset, duration]) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.055, start + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + offset + duration);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(start + offset);
+        oscillator.stop(start + offset + duration);
+      });
+    }
+
+    function unlockAudio() {
+      if (!soundEnabled) return;
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      audioContext ??= new Audio();
+      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    }
+
+    function burst(x, y, color, amount = 12) {
+      for (let i = 0; i < amount; i++) {
+        const angle = i / amount * Math.PI * 2;
+        const speed = 26 + Math.random() * 48;
+        particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 16,
+          color, life: 0.28 + Math.random() * 0.25 });
+      }
+    }
+
+    function launchPlayer(speed) {
+      player.vy = -speed;
+      player.grounded = false;
+      player.coyote = 0;
+      player.buffer = 0;
+    }
+
+    function tryJump() {
+      if (player.buffer <= 0) return;
+      const x = player.x + player.w / 2;
+      const feet = player.y + player.h;
+      if (player.coyote > 0) {
+        launchPlayer(269);
+        tone([[245, 0, 0.08], [370, 0.035, 0.09]]);
+        burst(x, feet, '#bea0dd', 5);
+      } else if (player.airJumpReady) {
+        player.airJumpReady = false;
+        launchPlayer(252);
+        tone([[370, 0, 0.09], [555, 0.04, 0.12]]);
+        burst(x, feet, '#a0ebff', 10);
+      }
+    }
+
+    function wingBoxY(box) { return box.y + Math.round(Math.sin(time * 4.5) * 2); }
+
+    function touchWingBox(centerX, centerY) {
+      if (player.wings) return;
+      const box = wingBoxes.find(box => !box.taken && Math.abs(centerX - box.x) < 14
+        && Math.abs(centerY - wingBoxY(box)) < 14);
+      if (!box) return;
+
+      box.taken = true;
+      player.wings = true;
+      player.airJumpReady = true;
+      if (level.intro === 'wings') {
+        mechanics.textContent = 'Wings on! Press jump again while airborne.';
+        message.textContent = mechanics.textContent;
+      }
+      burst(box.x, wingBoxY(box), '#a0ebff', 20);
+      tone([[392, 0, 0.11], [587, 0.055, 0.12], [784, 0.11, 0.17]]);
+    }
+
+    function blueCoinY() { return blueCoin.y + Math.round(Math.sin(time * 4.1 + 1.7) * 2); }
+
+    function touchBlueCoin(centerX, centerY) {
+      if (!blueCoin || Math.abs(centerX - blueCoin.x) >= 13 || Math.abs(centerY - blueCoinY()) >= 17) return;
+      foundBlueCoins.add(blueCoin.id);
+      saveProgress(blueCoinSaveKey(blueCoin.id), 1, 1);
+      const notice = secretUnlocked() ? 'All blue coins found. Secret Level unlocked!' : `Blue coin collected. ${blueCoinProgress()}.`;
+      message.textContent = notice;
+      blueCoinOutput.value = blueCoinProgress();
+      burst(blueCoin.x, blueCoinY(), '#77c9ff', 16);
+      tone([[523, 0, 0.1], [784, 0.05, 0.13], [1047, 0.11, 0.16]]);
+      blueCoin = null;
+    }
+
+    function dropThroughFloor() {
+      if (levelIndex === null || !player.grounded || !player.standingPlatform) return;
+      // Skip this one surface on the next step. Once below it, normal one-way collision takes over.
+      player.droppedPlatform = player.standingPlatform;
+      player.standingPlatform = null;
+      player.grounded = false;
+      player.coyote = 0;
+      player.buffer = 0;
+      player.vy = 55;
+    }
+
+    function updateCrumblingPlatforms(dt) {
+      for (const [platform, state] of crumblingPlatforms) {
+        if (state.phase === 'solid') continue;
+        state.remaining -= dt;
+        if (state.remaining > 0) continue;
+        if (state.phase === 'warning') {
+          state.phase = 'gone';
+          state.remaining = 1.65;
+          const [x, y, w] = platform;
+          burst(x + w / 2, y + 3, '#ff9c31', 12);
+          tone([[200, 0, 0.09], [130, 0.04, 0.12]]);
+        } else {
+          state.phase = 'solid';
+        }
+      }
+    }
+
+    function startCrumbling(platform) {
+      const state = crumblingPlatforms.get(platform);
+      if (state?.phase !== 'solid') return;
+      if (!state.touched) message.textContent = 'This orange platform will disappear.';
+      state.touched = true;
+      state.phase = 'warning';
+      state.remaining = 0.82;
+    }
+
+    function hitEnemy(previousBottom, dt) {
+      for (const enemy of enemies) {
+        if (enemy.defeated) continue;
+        enemy.x = Math.min(enemy.max, Math.max(enemy.min, enemy.x + enemy.direction * enemy.speed * dt));
+        if (enemy.x === enemy.max) enemy.direction = -1;
+        if (enemy.x === enemy.min) enemy.direction = 1;
+
+        // A one-way platform also shields its enemy from players passing underneath.
+        if (previousBottom > enemy.floor || player.x + player.w <= enemy.x - 6 || player.x >= enemy.x + 6
+            || player.y + player.h < enemy.y || player.y >= enemy.floor) continue;
+
+        if (player.vy > 0 && previousBottom <= enemy.y) {
+          player.y = enemy.y - player.h;
+          launchPlayer(177);
+          enemy.defeated = true;
+          stomped++;
+          updateCounters();
+          burst(enemy.x, enemy.y + 4, '#ff978e', 14);
+          tone([[204, 0, 0.1], [526, 0.04, 0.12]]);
+        } else {
+          burst(player.x + player.w / 2, player.y + player.h / 2, '#ff978e', 9);
+          spawnPlayer();
+          tone([[149, 0, 0.14], [105, 0.07, 0.17]]);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function moveSideways(dt) {
+      const previousX = player.x;
+      player.x = Math.min(player.maxX - player.w, Math.max(player.minX, player.x + player.vx * dt));
+      for (const { x, y, w, h, color } of barriers) {
+        if (pressedColors.has(color) || player.y + player.h <= y || player.y >= y + h) continue;
+        if (previousX + player.w <= x && player.x + player.w > x) {
+          player.x = x - player.w;
+          player.vx = 0;
+        } else if (previousX >= x + w && player.x < x + w) {
+          player.x = x + w;
+          player.vx = 0;
+        }
+      }
+    }
+
+    function collideVerticallyWithBarriers(previousBottom) {
+      for (const { x, y, w, h, color } of barriers) {
+        if (pressedColors.has(color) || player.x + player.w <= x || player.x >= x + w) continue;
+        if (previousBottom <= y && player.y + player.h >= y) {
+          player.y = y - player.h;
+          player.vy = 0;
+          player.grounded = true;
+        } else if (previousBottom - player.h >= y + h && player.y < y + h) {
+          player.y = y + h;
+          player.vy = 0;
+        }
+      }
+    }
+
+    function clearClosingDoors() {
+      const closed = barriers.filter(barrier => !pressedColors.has(barrier.color));
+      for (const actor of partner ? [lead, partner] : [lead]) {
+        const overlaps = (left, top) => closed.some(({ x, y, w, h }) => left + actor.w > x && left < x + w
+          && top + actor.h > y && top < y + h);
+        if (!overlaps(actor.x, actor.y)) continue;
+
+        const distance = ([x, y]) => (x - actor.x) ** 2 + (y - actor.y) ** 2;
+        const nearest = closed.flatMap(({ x, y, w, h }) => [[x - actor.w, actor.y], [x + w, actor.y],
+          [actor.x, y - actor.h], [actor.x, y + h]])
+          .filter(([x, y]) => x >= actor.minX && x + actor.w <= actor.maxX && y >= -actor.h && y < height && !overlaps(x, y))
+          .sort((a, b) => distance(a) - distance(b))[0];
+        if (!nearest) {
+          spawnPlayer(actor);
+          continue;
+        }
+        [actor.x, actor.y] = nearest;
+        actor.vx = 0;
+        actor.vy = 0;
+        actor.coyote = 0;
+        actor.grounded = false;
+        actor.standingPlatform = null;
+      }
+    }
+
+    function pressButton(centerX) {
+      const button = player.grounded ? buttons.find(button => player.y + player.h === button.y
+        && Math.abs(centerX - button.x) < 10) : null;
+      if (button === player.buttonContact) return;
+      player.buttonContact = button;
+      if (!button) return;
+
+      const closing = pressedColors.delete(button.color);
+      if (!closing) pressedColors.add(button.color);
+      if (closing) clearClosingDoors();
+      updateCounters();
+      const { light } = buttonColors[button.color];
+      burst(button.x, button.y - 5, light, 8);
+      for (const barrier of barriers) {
+        if (barrier.color !== button.color) continue;
+        burst(barrier.x + barrier.w / 2, barrier.y + barrier.h / 2, light, levelIndex === creatorIndex ? 4 : 16);
+      }
+      message.textContent = `The ${button.color} doors ${closing ? 'closed' : 'opened'}.`;
+      tone(closing ? [[392, 0, 0.1], [260, 0.07, 0.13]] : [[392, 0, 0.1], [587, 0.07, 0.13]]);
+    }
+
+    function atPortal(actor) {
+      const [x, y] = playerPortal(actor);
+      const centerX = actor.x + actor.w / 2;
+      const centerY = actor.y + actor.h / 2;
+      return Math.abs(centerX - x) < 11 && centerY < y && centerY > y - 30 && (!partner || actor.grounded);
+    }
+
+    function switchCharacter() {
+      player.buffer = 0;
+      player.vx = 0;
+      clearControls();
+      player = player === lead ? partner : lead;
+      message.textContent = `${player === lead ? 'Left' : 'Right'} character active.`;
+      tone([[player === lead ? 440 : 587, 0, 0.09]]);
+    }
+
+    function update(dt) {
+      time += dt;
+      portalHint = Math.max(0, portalHint - dt);
+      updateCrumblingPlatforms(dt);
+      for (const pad of pads) pad.flash = Math.max(0, pad.flash - dt);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        p.life -= dt;
+      }
+
+      if (transition > 0) {
+        transition -= dt;
+        if (transition <= 0) {
+          if (levelIndex === creatorIndex) {
+            openCreator('Level cleared.');
+            return;
+          }
+          if (levelIndex === secretIndex) {
+            loadLevel(secretPartTwoIndex);
+            return;
+          }
+          const next = levelIndex + 1;
+          const notice = levelIndex === secretPartTwoIndex ? 'Secret Level cleared'
+            : next === 0 ? 'Tutorial cleared · Level 1 open'
+            : next < levels.length ? `Level ${next} cleared · Level ${next + 1} open`
+            : `All ${levels.length} levels cleared · ${totalCoins} coins collected`;
+          if (levelIndex >= expansionStart - 1) showExpansionLobby(notice);
+          else showLobby(next, notice);
+        }
+        return;
+      }
+
+      const direction = Number(rightKeys.some(key => keys.has(key)) || touchHeld('right'))
+        - Number(leftKeys.some(key => keys.has(key)) || touchHeld('left'));
+      const target = direction * 119;
+      const acceleration = (direction ? 1060 : 1320) * dt;
+      player.vx += Math.max(-acceleration, Math.min(acceleration, target - player.vx));
+      if (direction) player.facing = direction;
+
+      if (player.grounded) player.coyote = 0.09;
+      tryJump();
+
+      player.buffer -= dt;
+      player.coyote -= dt;
+      moveSideways(dt);
+      const previousBottom = player.y + player.h;
+      player.vy = Math.min(290, player.vy + 630 * dt);
+      player.y += player.vy * dt;
+      player.grounded = false;
+      player.standingPlatform = null;
+
+      const wasOpen = portalOpen();
+      if (hitEnemy(previousBottom, dt)) return;
+      collideVerticallyWithBarriers(previousBottom);
+      if (player.vy >= 0) {
+        for (const platform of level.platforms) {
+          if (platform === player.droppedPlatform || crumblingPlatforms.get(platform)?.phase === 'gone') continue;
+          const [x, y, w] = platform;
+          if (previousBottom <= y && player.y + player.h >= y && player.x + player.w > x && player.x < x + w) {
+            player.y = y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+            player.standingPlatform = platform;
+            startCrumbling(platform);
+            break;
+          }
+        }
+      }
+      player.droppedPlatform = null;
+
+      const centerX = player.x + player.w / 2;
+      pressButton(centerX);
+      if (player.grounded) {
+        player.airJumpReady = player.wings;
+        const pad = pads.find(pad => player.y + player.h === pad.y && Math.abs(centerX - pad.x) < 9);
+        if (pad) {
+          launchPlayer(385);
+          pad.flash = 0.32;
+          pad.used = true;
+          burst(pad.x, pad.y - 3, '#90ffd9', 11);
+          tone([[330, 0, 0.1], [525, 0.04, 0.12], [785, 0.085, 0.13]]);
+        }
+      }
+
+      if (player.y > height + 12) {
+        spawnPlayer();
+        tone([[165, 0, 0.16]]);
+        return;
+      }
+
+      if (levelIndex === null) {
+        touchLobbyDoor(centerX);
+        return;
+      }
+
+      const centerY = player.y + player.h / 2;
+      touchWingBox(centerX, centerY);
+      touchBlueCoin(centerX, centerY);
+      for (const [i, pickup] of pickups.entries()) {
+        if (pickup.taken || Math.abs(centerX - pickup.x) >= 13 || Math.abs(centerY - pickupY(pickup, i)) >= 17) continue;
+        pickup.taken = true;
+        collected++;
+        updateCounters();
+        if (levelIndex === tutorialIndex && collected === 1) {
+          mechanics.textContent = 'Collect every star to unlock the exit portal.';
+          message.textContent = mechanics.textContent;
+        }
+        burst(pickup.x, pickupY(pickup, i), '#ffda79');
+        tone([[660, 0, 0.13], [880, 0.052, 0.13]]);
+      }
+
+      const open = portalOpen();
+      if (open && !wasOpen) {
+        const notice = levelIndex === tutorialIndex ? 'Exit open! Walk into the glowing portal on the right.' : 'Portal open!';
+        if (levelIndex === tutorialIndex) mechanics.textContent = notice;
+        message.textContent = notice;
+        tone([[988, 0.11, 0.15], [1319, 0.17, 0.23]]);
+      }
+
+      if (atPortal(player)) {
+        if (open && (!partner || (atPortal(lead) && atPortal(partner)))) {
+          recordClear();
+          transition = 0.68;
+          const [portalX, portalY] = playerPortal(player);
+          burst(portalX, portalY - 12, '#aaffef', 28);
+          tone([[523, 0, 0.22], [659, 0.08, 0.2], [784, 0.16, 0.2], [1047, 0.24, 0.26]]);
+        } else if (levelIndex === tutorialIndex) {
+          portalHint = 1.2;
+        }
+      }
+    }
+
+    function makeBackdrop() {
+      ({ image: backdrop, stars: skyStars } = buildBackdrop(level));
+    }
+
+    function buildBackdrop(scene) {
+      const image = document.createElement('canvas');
+      image.width = width;
+      image.height = height;
+      const bg = image.getContext('2d');
+      const gradient = bg.createLinearGradient(0, 0, 0, height * 0.88);
+      scene.sky.forEach((color, i) => gradient.addColorStop(i / 3, color));
+      bg.fillStyle = gradient;
+      bg.fillRect(0, 0, width, height);
+
+      let seed = scene.seed;
+      const random = () => {
+        seed = (1664525 * seed + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      let stars = Array.from({ length: scene.starsInSky }, () => ({ x: Math.floor(random() * width),
+        y: Math.floor(random() * 190), brightness: random(), phase: random() * Math.PI * 2 }));
+      if (scene.orbit) {
+        const [x, y, radius] = scene.orbit;
+        stars = stars.filter(star => Math.hypot(star.x - x, star.y - y) > radius + 1);
+      }
+      scene.paint(bg, random, scene);
+      return { image, stars };
+    }
+
+    function polygon(bg, color, points) {
+      bg.fillStyle = color;
+      bg.beginPath();
+      bg.moveTo(...points[0]);
+      for (const [x, y] of points.slice(1)) bg.lineTo(x, y);
+      bg.closePath();
+      bg.fill();
+    }
+
+    function disk(bg, x, y, radius, color) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        const half = Math.floor(Math.sqrt(radius ** 2 - dy ** 2));
+        bg.fillStyle = color(dy);
+        bg.fillRect(x - half, y + dy, half * 2 + 1, 1);
+      }
+    }
+
+    function paintPlanet(bg, hasRings, scene) {
+      const [planetX, planetY, radius] = scene.orbit;
+      const [light, middle, shade, ring] = scene.planet;
+      const sine = Math.sin(-0.29);
+      const cosine = Math.cos(-0.29);
+
+      // Rasterize the rings and the planet once per level for crisp pixel edges.
+      function drawRing(front) {
+        const extent = Math.ceil(radius * 1.9);
+        for (let dy = -extent; dy <= extent; dy++) {
+          for (let dx = -extent; dx <= extent; dx++) {
+            const u = dx * cosine + dy * sine;
+            const v = -dx * sine + dy * cosine;
+            if ((v >= 0) !== front) continue;
+            const normalized = Math.hypot(u / (radius * 1.78), v / (radius * 0.38));
+            if (normalized > 1 || normalized < 0.76 || (normalized > 0.84 && normalized < 0.88)) continue;
+            bg.globalAlpha = normalized > 0.91 ? 0.56 : 0.32;
+            bg.fillStyle = ring;
+            bg.fillRect(planetX + dx, planetY + dy, 1, 1);
+          }
+        }
+        bg.globalAlpha = 1;
+      }
+
+      if (hasRings) drawRing(false);
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const squared = dx * dx + dy * dy;
+          if (squared > radius * radius) continue;
+          const band = Math.sin((dy + dx * 0.17) / 4.1 + Math.cos(dx / 12) * 0.6);
+          const brightness = (-dx * 0.5 - dy * 0.77) / radius + Math.sqrt(1 - squared / (radius * radius)) * 0.4;
+          bg.fillStyle = brightness + band * 0.16 > 0.52 ? light : brightness + band * 0.21 > -0.03 ? middle : shade;
+          if (squared > (radius - 1.5) ** 2 && brightness > 0.48) bg.fillStyle = ring;
+          bg.fillRect(planetX + dx, planetY + dy, 1, 1);
+        }
+      }
+      if (hasRings) drawRing(true);
+    }
+
+    function paintValley(bg, random, scene) {
+      paintPlanet(bg, true, scene);
+      for (let layer = 0; layer < scene.mountains.length; layer++) {
+        bg.fillStyle = scene.mountains[layer];
+        const base = 214 + layer * 17;
+        const phase = random() * 24;
+        for (let x = 0; x < width; x += 2) {
+          const jagged = Math.abs(Math.sin(x / (28 + layer * 6) + phase));
+          const ridge = base - jagged * (23 + layer * 3) + Math.sin(x / 8 + phase) * 3;
+          bg.fillRect(x, Math.floor(ridge), 2, height - ridge + 1);
+        }
+      }
+
+      for (let i = 0; i < 114; i++) {
+        const x = Math.floor(random() * width);
+        const y = 243 + Math.floor(random() * 45);
+        bg.fillStyle = i % 4 === 0 ? '#e5a5ec22' : '#cbb4ee13';
+        bg.fillRect(x, y, 1 + Math.floor(random() * 4), 1);
+      }
+    }
+
+    function paintAurora(bg, _random, scene) {
+      for (let x = 0; x < width; x += 2) {
+        const y = Math.round(61 + 23 * Math.sin(x / 62) + 10 * Math.sin(x / 34));
+        const drop = Math.round(17 + 10 * Math.sin(x / 83 + 0.6));
+        bg.fillStyle = '#48ddb416';
+        bg.fillRect(x, y - 11, 2, drop + 18);
+        bg.fillStyle = '#67efbe2b';
+        bg.fillRect(x, y, 2, drop);
+        bg.fillStyle = '#9bffce49';
+        bg.fillRect(x, y + drop, 2, 2);
+        bg.fillStyle = '#5fa3ff20';
+        bg.fillRect(x, y + 33, 2, 14);
+      }
+      paintPlanet(bg, false, scene);
+      polygon(bg, '#2b5767', [[0, 237], [58, 192], [91, 214], [162, 162], [202, 205], [268, 182],
+        [312, 212], [373, 161], [426, 206], [476, 178], [512, 213], [512, 288], [0, 288]]);
+      polygon(bg, '#539091', [[128, 187], [162, 162], [202, 205], [167, 193], [164, 179], [153, 191]]);
+      polygon(bg, '#539091', [[343, 186], [373, 161], [419, 200], [383, 187], [372, 179], [365, 187]]);
+      polygon(bg, '#173445', [[0, 248], [73, 232], [136, 259], [207, 220], [258, 254], [339, 225],
+        [388, 245], [458, 208], [512, 239], [512, 288], [0, 288]]);
+    }
+
+    function paintGalaxy(bg, random) {
+      const centerX = 398;
+      const centerY = 62;
+      const haze = bg.createRadialGradient(centerX, centerY, 2, centerX, centerY, 114);
+      haze.addColorStop(0, '#f2a0d59e');
+      haze.addColorStop(0.35, '#b678d448');
+      haze.addColorStop(1, '#a35ac400');
+      bg.fillStyle = haze;
+      bg.fillRect(0, 0, width, height);
+
+      for (let i = 0; i < 1450; i++) {
+        const arm = i % 3 * Math.PI * 2 / 3;
+        const distance = random() * 124;
+        const angle = arm + distance / 19 + (random() - 0.5) * 0.7;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance * 0.43;
+        bg.fillStyle = i % 7 === 0 ? '#ffd4ec9c' : '#c181e53b';
+        bg.fillRect(Math.round(centerX + dx + dy * 0.52), Math.round(centerY + dy - dx * 0.26), i % 6 === 0 ? 2 : 1, 1);
+      }
+
+      for (let i = 0; i < 24; i++) {
+        const x = Math.floor(random() * width);
+        const y = 206 + Math.floor(random() * 76);
+        const size = 4 + Math.floor(random() * 12);
+        bg.fillStyle = i % 3 === 0 ? '#63446b' : '#37294e';
+        bg.fillRect(x + 2, y, size - 2, 3);
+        bg.fillRect(x, y + 3, size + 2, size - 2);
+        bg.fillStyle = '#231d38';
+        bg.fillRect(x + size / 2, y + 5, size / 2 + 2, size - 5);
+      }
+    }
+
+    function paintSunset(bg, _random, scene) {
+      const [x, y, radius] = scene.orbit;
+      disk(bg, x, y, radius + 10, () => '#f7956336');
+      disk(bg, x, y, radius, dy => (dy < 8 ? '#ffc58b' : dy % 11 < 3 ? '#d77861' : '#f39e70'));
+      polygon(bg, '#874751', [[0, 236], [36, 201], [50, 201], [63, 176], [106, 176], [122, 200],
+        [151, 200], [174, 235], [224, 193], [255, 193], [273, 164], [318, 164], [345, 214],
+        [388, 214], [410, 182], [462, 182], [487, 224], [512, 219], [512, 288], [0, 288]]);
+      polygon(bg, '#5d3547', [[0, 248], [84, 232], [116, 244], [193, 223], [223, 226], [268, 253],
+        [345, 232], [388, 232], [432, 250], [512, 230], [512, 288], [0, 288]]);
+      polygon(bg, '#402638', [[0, 275], [85, 250], [144, 269], [207, 265], [275, 280], [355, 254],
+        [418, 261], [476, 247], [512, 258], [512, 288], [0, 288]]);
+    }
+
+    function paintCavern(bg, random) {
+      polygon(bg, '#17132e', [[0, 0], [512, 0], [512, 53], [478, 32], [446, 67], [419, 26],
+        [388, 48], [337, 21], [302, 70], [280, 28], [253, 52], [216, 22], [177, 64],
+        [150, 25], [111, 44], [82, 27], [42, 69], [24, 34], [0, 52]]);
+      polygon(bg, '#21193d', [[0, 231], [52, 248], [98, 227], [163, 250], [202, 232], [270, 247],
+        [323, 221], [366, 246], [436, 228], [512, 243], [512, 288], [0, 288]]);
+
+      for (let cluster = 0; cluster < 8; cluster++) {
+        const x = 10 + cluster * 67;
+        const base = 247 + Math.floor(random() * 36);
+        for (let shard = 0; shard < 4; shard++) {
+          const dx = x + shard * 9;
+          const tip = base - 25 - Math.floor(random() * 64);
+          const lean = Math.floor(random() * 22) - 11;
+          const color = cluster % 2 === 0 ? ['#315a74', '#4b8da0', '#77babe'] : ['#513e78', '#71589e', '#ac7dbe'];
+          polygon(bg, color[0], [[dx, base], [dx + lean - 4, tip + 7], [dx + lean + 2, tip], [dx + lean + 8, tip + 7], [dx + 10, base]]);
+          polygon(bg, color[1], [[dx + 2, base], [dx + lean + 2, tip], [dx + lean + 8, tip + 7], [dx + 6, base]]);
+          bg.fillStyle = color[2];
+          bg.fillRect(dx + lean + 1, tip + 2, 2, 6);
+        }
+      }
+      bg.fillStyle = '#80d4ce68';
+      for (let i = 0; i < 58; i++) bg.fillRect(Math.floor(random() * width), 112 + Math.floor(random() * 163), 1, 1);
+    }
+
+    function paintStation(bg, random, scene) {
+      const [x, y, radius] = scene.orbit;
+      disk(bg, x, y, radius + 4, () => '#8099d058');
+      disk(bg, x + 3, y + 2, radius, dy => dy < 6 ? '#243451' : '#304261');
+      polygon(bg, '#242c49', [[12, 216], [141, 122], [163, 119], [160, 139], [39, 233], [12, 242]]);
+      polygon(bg, '#495b80', [[30, 218], [146, 133], [146, 138], [30, 228]]);
+      bg.fillStyle = '#252e50';
+      bg.fillRect(0, 234, width, 54);
+      for (let i = 0; i < 11; i++) {
+        const left = 5 + i * 49;
+        const roof = 196 + Math.floor(random() * 35);
+        bg.fillStyle = '#303d5c';
+        bg.fillRect(left, roof, 41, height - roof);
+        bg.fillStyle = '#4c6088';
+        bg.fillRect(left + 3, roof - 2, 34, 3);
+        bg.fillRect(left + 11, roof - 11, 2, 9);
+        for (let row = roof + 9; row < height - 5; row += 11) {
+          for (let column = left + 6; column < left + 37; column += 8) {
+            bg.fillStyle = random() < 0.33 ? '#82c6c79c' : '#52678c';
+            bg.fillRect(column, row, 4, 2);
+          }
+        }
+      }
+      bg.fillStyle = '#22283e';
+      bg.fillRect(0, 270, width, 18);
+      bg.fillStyle = '#6f83a4';
+      bg.fillRect(0, 269, width, 1);
+      for (let x = 4; x < width; x += 21) bg.fillRect(x, 276, 5, 1);
+    }
+
+    function paintLobby(bg, random, scene) {
+      bg.fillStyle = '#393651';
+      bg.fillRect(0, 29, width, 105);
+      const windows = bg.createLinearGradient(0, 36, 0, 125);
+      windows.addColorStop(0, '#131831');
+      windows.addColorStop(1, '#2b3053');
+      bg.fillStyle = windows;
+      bg.fillRect(10, 36, width - 20, 89);
+
+      const [x, y, radius] = scene.orbit;
+      disk(bg, x, y, radius + 3, () => '#668bb067');
+      disk(bg, x, y, radius, dy => (dy < 3 ? '#4b6884' : '#65859b'));
+      disk(bg, x - 6, y - 3, radius - 4, dy => (dy < 6 ? '#2b355a' : '#3a496d'));
+      polygon(bg, '#8398b34d', [[295, 89], [445, 55], [459, 56], [308, 93]]);
+
+      bg.fillStyle = '#7f79a547';
+      for (let i = 0; i < 53; i++) bg.fillRect(12 + Math.floor(random() * 488), 40 + Math.floor(random() * 81), 1, 1);
+      bg.fillStyle = '#454363';
+      for (const column of [96, 258, 426]) bg.fillRect(column, 36, 5, 89);
+      bg.fillRect(0, 124, width, 12);
+      bg.fillStyle = '#7c79a0';
+      bg.fillRect(0, 126, width, 1);
+      bg.fillStyle = '#28243c';
+      bg.fillRect(0, 136, width, height - 136);
+      bg.fillStyle = '#3e3756';
+      bg.fillRect(0, 231, width, 3);
+
+      for (const { x } of lobbyDoors) {
+        bg.fillStyle = '#302b47';
+        bg.fillRect(x - 34, 144, 68, 87);
+        bg.fillStyle = '#443d5e';
+        bg.fillRect(x - 34, 144, 68, 1);
+        bg.fillRect(x - 34, 144, 1, 86);
+        bg.fillStyle = '#49476c';
+        bg.fillRect(x - 11, 235, 22, 1);
+        bg.fillRect(x - 5, 238, 10, 1);
+      }
+    }
+
+    function paintExpansionLobby(bg, _random, scene) {
+      bg.fillStyle = '#324b61';
+      bg.fillRect(0, 27, width, 105);
+      bg.fillStyle = '#162c42';
+      bg.fillRect(12, 35, width - 24, 88);
+      const [x, y, radius] = scene.orbit;
+      disk(bg, x, y, radius + 4, () => '#518f996f');
+      disk(bg, x, y, radius, dy => (dy < 0 ? '#5d8a9e' : '#74aeb0'));
+      disk(bg, x + 7, y - 4, radius - 5, dy => (dy < 6 ? '#283c56' : '#3a5469'));
+      polygon(bg, '#a7d6d04a', [[59, 87], [161, 52], [176, 51], [64, 90]]);
+
+      bg.fillStyle = '#324b61';
+      for (const column of [173, 252, 331]) bg.fillRect(column, 35, 7, 88);
+      bg.fillRect(0, 123, width, 12);
+      bg.fillStyle = '#739fa9';
+      bg.fillRect(0, 125, width, 1);
+      bg.fillStyle = '#233b4d';
+      bg.fillRect(0, 135, width, height - 135);
+
+      for (const { x } of expansionDoors) {
+        bg.fillStyle = '#2c495b';
+        bg.fillRect(x - 25, 148, 50, 79);
+        bg.fillStyle = '#527987';
+        bg.fillRect(x - 21, 151, 42, 1);
+        bg.fillRect(x - 25, 227, 50, 1);
+      }
+    }
+
+    function paintSwitchyard(bg, random) {
+      bg.fillStyle = '#282235';
+      bg.fillRect(0, 204, width, height - 204);
+      bg.fillStyle = '#6f4f56';
+      bg.fillRect(0, 36, width, 6);
+      bg.fillRect(0, 218, width, 2);
+      for (let x = 26; x < width; x += 74) {
+        bg.fillStyle = '#493643';
+        bg.fillRect(x, 42, 7, 176);
+        bg.fillRect(x - 9, 65, 26, 4);
+        bg.fillStyle = '#a77863';
+        bg.fillRect(x - 2, 67, 11, 3);
+        const bottom = 183 + Math.floor(random() * 32);
+        polygon(bg, '#3f3040', [[x - 12, bottom], [x + 38, bottom - 30], [x + 38, bottom - 23], [x - 12, bottom + 7]]);
+      }
+      for (let x = 0; x < width; x += 19) {
+        bg.fillStyle = x % 38 === 0 ? '#85645c' : '#53424a';
+        bg.fillRect(x, 232, 10, 2);
+      }
+    }
+
+    function paintVault(bg, random) {
+      for (let section = 0; section < 5; section++) {
+        const x = 18 + section * 101;
+        bg.fillStyle = '#20243c';
+        bg.fillRect(x + 4, 28, 69, 216);
+        bg.fillRect(x, 37, 77, 198);
+        bg.fillStyle = '#494461';
+        bg.fillRect(x + 9, 38, 59, 2);
+        bg.fillRect(x + 4, 42, 2, 152);
+        bg.fillRect(x + 71, 42, 2, 152);
+        bg.fillStyle = '#34415b';
+        bg.fillRect(x + 32, 54, 13, 105);
+        bg.fillStyle = '#6b6d91';
+        for (let row = 57; row < 159; row += 11) {
+          if (random() > .36) bg.fillRect(x + 35, row, 7, 1);
+        }
+      }
+      bg.fillStyle = '#28263f';
+      bg.fillRect(0, 245, width, height - 245);
+      bg.fillStyle = '#635b80';
+      bg.fillRect(0, 245, width, 1);
+    }
+
+    function paintWingHangar(bg, random) {
+      disk(bg, 364, 94, 43, dy => (dy < 6 ? '#efaf9a' : '#db8e91'));
+      bg.fillStyle = '#d89bad6b';
+      for (let x = 0; x < width; x += 3) {
+        const cloudY = 171 + Math.floor(Math.sin(x / 56) * 11 + Math.sin(x / 18) * 4);
+        bg.fillRect(x, cloudY, 3, 10);
+      }
+      polygon(bg, '#3c2d46', [[0, 34], [130, 9], [382, 9], [512, 34], [512, 42], [379, 17], [133, 17], [0, 42]]);
+      bg.fillStyle = '#513849';
+      for (const x of [38, 148, 356, 466]) bg.fillRect(x, 32, 6, 175);
+      bg.fillStyle = '#49344a';
+      bg.fillRect(0, 228, width, 60);
+      for (let x = 6; x < width; x += 25) {
+        bg.fillStyle = random() > .5 ? '#d9a080' : '#98727b';
+        bg.fillRect(x, 232, 9, 2);
+      }
+    }
+
+    function paintSkyReliquary(bg, random) {
+      for (let layer = 0; layer < 3; layer++) {
+        bg.fillStyle = ['#8bb2bb4d', '#afcbd342', '#cedadd35'][layer];
+        for (let x = 0; x < width; x += 4) {
+          const y = 163 + layer * 24 + Math.round(14 * Math.sin(x / 55 + layer) + 4 * Math.sin(x / 12));
+          bg.fillRect(x, y, 4, 17 + layer * 6);
+        }
+      }
+
+      for (const x of [64, 170, 326, 431]) {
+        const top = 117 + Math.floor(random() * 48);
+        polygon(bg, '#355269', [[x - 3, top + 8], [x + 5, top], [x + 20, top], [x + 26, top + 9],
+          [x + 24, 288], [x, 288]]);
+        bg.fillStyle = '#52768a';
+        bg.fillRect(x + 4, top + 11, 3, 52);
+        bg.fillRect(x - 1, top + 8, 24, 2);
+        bg.fillStyle = '#a4b9bf';
+        bg.fillRect(x + 10, top + 12, 4, 1);
+      }
+    }
+
+    function paintFoundry(bg, random) {
+      bg.fillStyle = '#342737';
+      bg.fillRect(0, 217, width, height - 217);
+      for (let x = 21; x < width; x += 74) {
+        bg.fillStyle = '#432b40';
+        bg.fillRect(x, 41, 28, 183);
+        bg.fillRect(x + 4, 33, 20, 17);
+        bg.fillStyle = '#6f444f';
+        bg.fillRect(x + 6, 48, 4, 147);
+        bg.fillRect(x + 4, 36, 20, 3);
+        const ventY = 192 + Math.floor(random() * 35);
+        bg.fillStyle = '#9b5b54';
+        bg.fillRect(x - 9, ventY, 37, 2);
+        bg.fillStyle = '#58404e';
+        bg.fillRect(x - 9, ventY + 2, 37, 11);
+      }
+      bg.fillStyle = '#886057';
+      bg.fillRect(0, 239, width, 2);
+      for (let x = 5; x < width; x += 21) bg.fillRect(x, 244, 8, 2);
+    }
+
+    function paintSkyfall(bg, random) {
+      for (const x of [18, 123, 236, 347, 454]) {
+        const top = 88 + Math.floor(random() * 73);
+        polygon(bg, '#315971', [[x, top + 18], [x + 23, top], [x + 45, top + 14],
+          [x + 42, height], [x + 4, height]]);
+        bg.fillStyle = '#629ba956';
+        bg.fillRect(x + 12, top + 28, 4, height - top);
+        bg.fillRect(x + 20, top + 23, 8, height - top);
+      }
+      bg.fillStyle = '#a4c6cf42';
+      for (let x = 0; x < width; x += 3) {
+        const y = 247 + Math.floor(Math.sin(x / 37) * 7);
+        bg.fillRect(x, y, 3, 10);
+      }
+    }
+
+    function paintRelayWorkshop(bg) {
+      bg.fillStyle = '#6d36523f';
+      bg.fillRect(0, 0, width / 2, height);
+      bg.fillStyle = '#275d7d46';
+      bg.fillRect(width / 2, 0, width / 2, height);
+      for (let x = 33; x < width; x += 84) {
+        bg.fillStyle = x < width / 2 ? '#633f52' : '#34546a';
+        bg.fillRect(x, 31, 8, 210);
+        bg.fillRect(x - 9, 53, 26, 4);
+        bg.fillStyle = x < width / 2 ? '#986578' : '#60919d';
+        bg.fillRect(x - 5, 54, 18, 2);
+      }
+      bg.fillStyle = '#2c2d42';
+      bg.fillRect(0, 246, width, height - 246);
+      bg.fillStyle = '#5c6178';
+      for (let x = 7; x < width; x += 21) bg.fillRect(x, 262, 8, 2);
+    }
+
+    function paintMirrorCrossing(bg) {
+      disk(bg, 93, 79, 37, dy => (dy < 4 ? '#b17dad' : '#8b6096'));
+      disk(bg, 419, 79, 37, dy => (dy < 4 ? '#77a6c1' : '#547caa'));
+      bg.fillStyle = '#61789b27';
+      bg.fillRect(width / 2, 0, width / 2, height);
+      for (let x = 0; x < width; x += 4) {
+        const horizon = 197 + Math.floor(Math.sin(x / 40) * 11 + Math.sin(x / 13) * 6);
+        bg.fillStyle = x < width / 2 ? '#4d405f' : '#3a4969';
+        bg.fillRect(x, horizon, 4, height - horizon);
+        bg.fillStyle = '#84759b42';
+        bg.fillRect(x, horizon - 13, 4, 3);
+      }
+    }
+
+    function paintBlueVault(bg) {
+      for (const x of [65, 192, 320, 447]) {
+        polygon(bg, '#2b426a', [[x - 37, 76], [x, 36], [x + 37, 76], [x + 37, 190], [x - 37, 190]]);
+        polygon(bg, '#223558', [[x - 30, 79], [x, 51], [x + 30, 79], [x + 30, 183], [x - 30, 183]]);
+        polygon(bg, '#315585', [[x, 64], [x + 18, 114], [x, 164], [x - 18, 114]]);
+        polygon(bg, '#416b9a', [[x, 64], [x, 164], [x - 18, 114]]);
+        bg.fillStyle = '#7397be';
+        bg.fillRect(x - 1, 90, 2, 45);
+      }
+      bg.fillStyle = '#213049';
+      bg.fillRect(0, 232, width, height - 232);
+      bg.fillStyle = '#486589';
+      for (let x = 7; x < width; x += 22) bg.fillRect(x, 236, 9, 2);
+    }
+
+    function paintVaultCore(bg) {
+      for (const [x, glow, shade] of [[128, '#8063b5', '#47366b'], [384, '#577fb0', '#33496c']]) {
+        disk(bg, x, 96, 65, () => shade);
+        disk(bg, x, 96, 57, dy => (dy < 0 ? glow : shade));
+        disk(bg, x, 96, 46, () => '#22213f');
+        polygon(bg, glow, [[x, 61], [x + 19, 96], [x, 131], [x - 19, 96]]);
+        polygon(bg, '#453a67', [[x, 68], [x + 13, 96], [x, 124], [x - 13, 96]]);
+        bg.fillStyle = '#363353';
+        bg.fillRect(x - 64, 164, 128, 6);
+        bg.fillRect(x - 50, 169, 7, 81);
+        bg.fillRect(x + 43, 169, 7, 81);
+      }
+      bg.fillStyle = '#322a47';
+      bg.fillRect(0, 245, width, height - 245);
+      bg.fillStyle = '#6f648d';
+      for (let x = 4; x < width; x += 24) bg.fillRect(x, 256, 9, 2);
+    }
+
+    function drawBackground() {
+      ctx.drawImage(backdrop, 0, 0);
+      for (const star of skyStars) {
+        ctx.globalAlpha = 0.23 + star.brightness * 0.43 + Math.sin(time * 1.8 + star.phase) * 0.16;
+        ctx.fillStyle = star.brightness > 0.65 ? '#ffeac5' : '#cab0ec';
+        ctx.fillRect(star.x, star.y, 1, 1);
+        if (star.brightness > 0.975) {
+          ctx.fillRect(star.x - 1, star.y, 3, 1);
+          ctx.fillRect(star.x, star.y - 1, 1, 3);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPlatforms() {
+      const [glint, top, face, shadow] = level.rock;
+      for (const [i, platform] of level.platforms.entries()) {
+        const state = crumblingPlatforms.get(platform);
+        if (state) {
+          if (state.phase !== 'gone') drawCrumblingPlatform(platform, state);
+          continue;
+        }
+        const [x, y, w] = platform;
+        const tall = y >= 174 && (x === 0 || x + w === width);
+        const depth = tall ? height - y : 15 + i % 3 * 3;
+        ctx.fillStyle = shadow;
+        ctx.fillRect(x + 2, y + 3, w - 4, depth);
+        ctx.fillRect(x + 7, y + depth + 1, w - 14, 4);
+        ctx.fillStyle = face;
+        ctx.fillRect(x + 3, y + 4, w - 6, Math.min(depth - 4, 17));
+        ctx.fillStyle = top;
+        ctx.fillRect(x, y + 1, w, 4);
+        ctx.fillStyle = glint;
+        ctx.fillRect(x + 2, y, w - 4, 1);
+        for (let j = 0; j < w - 8; j += 5) {
+          const offset = (j * 17 + i * 31) % 13;
+          ctx.fillStyle = offset % 3 === 0 ? top : shadow;
+          ctx.fillRect(x + 4 + j, y + 5 + offset, 2 + offset % 3, 1 + offset % 2);
+          if (j % 15 === 0) {
+            ctx.fillStyle = glint;
+            ctx.fillRect(x + 3 + j, y + 2, 3, 1);
+          }
+        }
+      }
+    }
+
+    function drawCrumblingPlatform([x, y, w], state) {
+      const blink = state.phase === 'warning' && Math.floor(state.remaining * 18) % 2 === 0;
+      ctx.fillStyle = '#a84020';
+      ctx.fillRect(x + 2, y + 5, w - 4, 7);
+      ctx.fillStyle = blink ? '#ffb34e' : '#ff8728';
+      ctx.fillRect(x, y, w, 9);
+      ctx.fillStyle = '#ffd276';
+      ctx.fillRect(x + 1, y, w - 2, 1);
+      ctx.fillStyle = '#278df0';
+      for (let offset = 5; offset < w - 6; offset += 10) {
+        const spotY = y + (offset % 20 === 5 ? 2 : 5);
+        ctx.fillRect(x + offset, spotY, 4, 2);
+        ctx.fillRect(x + offset + 1, spotY - 1, 2, 4);
+      }
+    }
+
+    function pickupY(pickup, index) { return pickup.y + Math.round(Math.sin(time * 4.1 + index * 0.7) * 2); }
+
+    function drawPickups() {
+      for (const [i, pickup] of pickups.entries()) {
+        if (pickup.taken) continue;
+        const paint = pickup.star ? drawTutorialStar : drawCoin;
+        paint(pickup.x, pickupY(pickup, i), i);
+      }
+    }
+
+    function drawBlueCoin() {
+      if (!blueCoin) return;
+      const { x } = blueCoin;
+      const y = blueCoinY();
+      ctx.fillStyle = '#74c9ff38';
+      ctx.fillRect(x - 8, y - 6, 17, 13);
+      ctx.fillStyle = '#2c64bf';
+      ctx.fillRect(x - 5, y - 3, 11, 7);
+      ctx.fillRect(x - 3, y - 5, 7, 11);
+      ctx.fillStyle = '#61c5ff';
+      ctx.fillRect(x - 4, y - 3, 9, 7);
+      ctx.fillRect(x - 3, y - 4, 7, 1);
+      ctx.fillStyle = '#e0f9ff';
+      ctx.fillRect(x, y - 3, 1, 6);
+      ctx.fillRect(x - 2, y - 4, 2, 1);
+    }
+
+    function drawWingBox() {
+      for (const box of wingBoxes) {
+        if (box.taken) continue;
+        const { x } = box;
+        const y = wingBoxY(box);
+        ctx.fillStyle = '#80dfff30';
+        ctx.fillRect(x - 11, y - 9, 22, 18);
+        ctx.fillStyle = '#254664';
+        ctx.fillRect(x - 8, y - 7, 16, 14);
+        ctx.fillStyle = '#8edbff';
+        ctx.fillRect(x - 7, y - 7, 14, 2);
+        ctx.fillRect(x - 8, y - 5, 2, 10);
+        ctx.fillStyle = '#508fb2';
+        ctx.fillRect(x + 6, y - 5, 2, 10);
+        ctx.fillRect(x - 7, y + 5, 14, 2);
+        polygon(ctx, '#ebfbff', [[x - 4, y + 4], [x - 2, y], [x + 4, y - 4], [x + 4, y], [x + 1, y + 3]]);
+      }
+    }
+
+    function firstPickupTarget() {
+      const first = pickups[0];
+      if (first && collected < pickups.length) return { x: first.x, y: pickupY(first, 0), arrow: !first.taken };
+    }
+
+    function drawCoin(x, y, index) {
+      const half = Math.round(3.5 + Math.sin(time * 5 + index * 0.9) * 1.5);
+      ctx.fillStyle = '#ffc55929';
+      ctx.fillRect(x - half - 2, y - 6, half * 2 + 5, 13);
+      ctx.fillStyle = '#d27839';
+      ctx.fillRect(x - half, y - 3, half * 2 + 1, 7);
+      ctx.fillRect(x - half + 1, y - 5, half * 2 - 1, 11);
+      ctx.fillStyle = '#ffd368';
+      ctx.fillRect(x - half + 1, y - 4, half * 2 - 1, 9);
+      ctx.fillStyle = '#eba142';
+      ctx.fillRect(x - half + 2, y - 2, half * 2 - 3, 5);
+      ctx.fillStyle = '#fff6cb';
+      ctx.fillRect(x, y - 2, 1, 5);
+      ctx.fillRect(x - half + 1, y - 4, 2, 1);
+      if (Math.sin(time * 3 + index * 2) > 0.4) ctx.fillRect(x + half + 2, y - 5, 1, 1);
+    }
+
+    function drawTutorialStar(x, y) {
+      ctx.fillStyle = '#ffd26936';
+      ctx.fillRect(x - 7, y - 5, 15, 11);
+      ctx.fillRect(x - 5, y - 7, 11, 15);
+      const points = [[-6, -2], [-2, -2], [0, -6], [2, -2], [6, -2], [3, 1], [4, 6], [0, 3], [-4, 6], [-3, 1]];
+      polygon(ctx, '#eb923f', points.map(([dx, dy]) => [x + dx, y + dy]));
+      ctx.fillStyle = '#ffd469';
+      ctx.fillRect(x - 2, y - 2, 5, 5);
+      ctx.fillRect(x, y - 5, 1, 4);
+      ctx.fillRect(x - 4, y - 1, 9, 1);
+      ctx.fillStyle = '#fff6cb';
+      ctx.fillRect(x - 1, y - 2, 2, 2);
+    }
+
+    function drawTutorialWelcome() {
+      ctx.font = 'bold 32px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#211730';
+      ctx.fillText('WELCOME', width / 2 + 2, 57);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('WELCOME', width / 2, 55);
+    }
+
+    function drawPads() {
+      for (const { x, y, flash } of pads) {
+        const capY = y - (flash > 0.23 ? 10 : 16);
+        const springTop = capY + 3;
+        ctx.fillStyle = '#152c3a';
+        ctx.fillRect(x - 11, y - 3, 22, 3);
+        ctx.fillRect(x - 7, springTop, 14, y - springTop - 3);
+        for (let row = 0; springTop + row < y - 3; row++) {
+          const phase = row % 6;
+          const offset = Math.min(phase, 6 - phase) * 2;
+          ctx.fillStyle = phase < 3 ? '#d5efef' : '#83b3bd';
+          ctx.fillRect(x - 7 + offset, springTop + row, 8, 1);
+        }
+        ctx.fillStyle = '#23685e';
+        ctx.fillRect(x - 11, capY, 22, 4);
+        ctx.fillStyle = flash > 0 ? '#ecfff4' : '#9bffcc';
+        ctx.fillRect(x - 10, capY - 1, 20, 2);
+        ctx.fillStyle = '#55969a';
+        ctx.fillRect(x - 8, y - 3, 16, 1);
+      }
+    }
+
+    function drawMatchingMechanics() {
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 7px Consolas, monospace';
+      for (const { x, y, color } of buttons) {
+        const { light, shadow, mark } = buttonColors[color];
+        const pressed = pressedColors.has(color);
+        ctx.fillStyle = shadow;
+        ctx.fillRect(x - 9, y - 4, 18, 4);
+        ctx.fillStyle = light;
+        ctx.fillRect(x - 7, y - (pressed ? 3 : 6), 14, 2);
+        if (!level.textFree) ctx.fillText(mark, x, y - 9);
+      }
+
+      for (const { x, y, w, h, color } of barriers) {
+        if (pressedColors.has(color)) continue;
+        const { light, shadow, mark } = buttonColors[color];
+        ctx.fillStyle = shadow;
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = light;
+        ctx.fillRect(x, y, w, 2);
+        ctx.fillRect(x, y + h - 2, w, 2);
+        ctx.fillRect(x, y + 2, 1, h - 4);
+        ctx.fillRect(x + w - 1, y + 2, 1, h - 4);
+        ctx.globalAlpha = .5;
+        for (let offset = 8; offset < h - 20; offset += 10) ctx.fillRect(x + 3, y + offset, w - 6, 1);
+        ctx.globalAlpha = 1;
+        if (!level.textFree) ctx.fillText(mark, x + w / 2, y + h - 8);
+      }
+    }
+
+    function drawEnemies() {
+      for (const enemy of enemies) {
+        if (enemy.defeated) continue;
+        const x = Math.round(enemy.x);
+        const y = enemy.y;
+        const stride = Math.floor(time * 10) % 2;
+        ctx.fillStyle = '#271729';
+        ctx.fillRect(x - 7, y + 3, 14, 6);
+        ctx.fillRect(x - 5, y + 1, 10, 8);
+        ctx.fillStyle = '#ed7284';
+        ctx.fillRect(x - 6, y + 4, 12, 3);
+        ctx.fillRect(x - 4, y + 2, 8, 6);
+        ctx.fillStyle = '#ffb2a1';
+        ctx.fillRect(x - 3, y + 1, 6, 1);
+        ctx.fillStyle = '#532344';
+        ctx.fillRect(x - 5 + stride, y + 8, 4, 2);
+        ctx.fillRect(x + 2 - stride, y + 8, 4, 2);
+        const eye = x + enemy.direction;
+        ctx.fillStyle = '#fff2ca';
+        ctx.fillRect(eye - 2, y + 4, 1, 2);
+        ctx.fillRect(eye + 2, y + 4, 1, 2);
+      }
+    }
+
+    function drawPortalFrame(x, y, open) {
+      ctx.fillStyle = open ? '#69f8dc29' : '#b98ce922';
+      ctx.fillRect(x - 14, y - 27, 28, 27);
+      ctx.fillStyle = '#26183b';
+      ctx.fillRect(x - 10, y - 22, 20, 22);
+      ctx.fillRect(x - 7, y - 25, 14, 3);
+      ctx.fillRect(x - 4, y - 27, 8, 2);
+      ctx.fillStyle = open ? '#9bffe5' : '#c29ae4';
+      ctx.fillRect(x - 10, y - 21, 2, 19);
+      ctx.fillRect(x + 8, y - 21, 2, 19);
+      ctx.fillRect(x - 7, y - 24, 3, 2);
+      ctx.fillRect(x + 4, y - 24, 3, 2);
+      ctx.fillRect(x - 4, y - 26, 8, 2);
+      ctx.fillRect(x - 11, y - 2, 22, 2);
+      ctx.fillStyle = open ? '#368a9a' : '#4e376a';
+      ctx.fillRect(x - 6, y - 21, 12, 18);
+      ctx.fillRect(x - 3, y - 23, 6, 2);
+      if (open) {
+        ctx.fillStyle = '#a4ffea';
+        for (let i = 0; i < 6; i++) ctx.fillRect(x - 5 + (i * 7) % 11, y - 4 - (Math.floor(time * 15) + i * 5) % 17, 2, 1);
+      } else {
+        ctx.fillStyle = '#e0b2f3';
+        ctx.fillRect(x - 2, y - 16, 4, 5);
+        ctx.fillRect(x - 3, y - 13, 6, 5);
+        ctx.fillStyle = '#5c4172';
+        ctx.fillRect(x - 1, y - 15, 2, 2);
+        ctx.fillRect(x, y - 11, 1, 2);
+      }
+    }
+
+    function drawPortal() {
+      const [x, y] = level.portal;
+      const open = portalOpen();
+      drawPortalFrame(x, y, open);
+      if (partner) drawPortalFrame(...level.partnerPortal, open);
+      if (levelIndex !== tutorialIndex || open) return;
+      if (portalHint > 0) {
+        const labelY = y >= 46 ? y - 43 : y + 5;
+        drawHint(`Stars left ${pickups.length - collected}`, x, labelY);
+      } else {
+        ctx.font = 'bold 9px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ddc6ee';
+        ctx.fillText('EXIT', x, y - 33);
+      }
+    }
+
+    function drawHint(label, x, y) {
+      ctx.font = 'bold 8px Consolas, monospace';
+      ctx.textAlign = 'center';
+      const boxWidth = Math.ceil(ctx.measureText(label).width) + 10;
+      const center = Math.max(boxWidth / 2 + 2, Math.min(width - boxWidth / 2 - 2, x));
+      ctx.fillStyle = '#211730';
+      ctx.fillRect(center - boxWidth / 2, y, boxWidth, 12);
+      ctx.fillStyle = '#ffdda0';
+      ctx.fillText(label, center, y + 9);
+    }
+
+    function drawGuide(label, { x, y, arrow = true }) {
+      const down = y >= 53;
+      const tip = Math.round(y) + (down ? -9 : 9);
+      if (label) drawHint(label, x, down ? tip - 39 : tip + 26);
+      if (!arrow) return;
+
+      ctx.fillStyle = '#ffdda0';
+      const arrowPixels = [[-1, -21, 3, 16], [-5, -6, 11, 2], [-3, -4, 7, 2], [-1, -2, 3, 3]];
+      const center = Math.round(x);
+      for (const [dx, dy, w, h] of arrowPixels) {
+        ctx.fillRect(center + dx, down ? tip + dy : tip - dy - h + 1, w, h);
+      }
+    }
+
+    function drawGameplayGuide() {
+      if (transition > 0 || level.hideGuides) return;
+      const exitReady = portalOpen();
+      if (levelIndex === tutorialIndex && blueCoin && collected > 0) {
+        drawGuide('Blue coins unlock the Secret Level', { x: blueCoin.x, y: blueCoinY() });
+      }
+      if (!exitReady && isSecretStage(levelIndex) && player.standingPlatform === level.platforms[level.dropGuide]) {
+        const [x, y, w] = player.standingPlatform;
+        drawGuide('Tap Shift, S or Down to drop through', { x: x + w / 2, y });
+        return;
+      }
+      const guide = exitReady ? mechanicGuides.exit : mechanicGuides[level.intro];
+      const target = guide?.target();
+      if (!target) return;
+      const showLabel = !level.textFree && (!exitReady || levelIndex === tutorialIndex);
+      drawGuide(showLabel ? guide.text : '', target);
+    }
+
+    function drawLobbyDoors() {
+      ctx.textAlign = 'center';
+      const doors = activeLobbyDoors();
+      for (const { x, y, number } of doors) {
+        const index = number - 1;
+        const isTutorial = index === tutorialIndex;
+        const playable = isTutorial || index < levels.length;
+        const open = doorIsOpen(index);
+        const cleared = tutorialCleared && index < clearedLevels;
+        const [rating, color] = isTutorial ? [tutorialCleared ? 'BASICS' : 'START HERE', '#ffd98c']
+          : difficulties[difficultyIndex(index)];
+        const doorColor = open ? color : '#77708c';
+
+        if (playable) {
+          ctx.font = 'bold 8px Consolas, monospace';
+          ctx.fillStyle = open ? '#f3e8f9' : '#b5abc9';
+          ctx.fillText(isTutorial ? 'Tutorial' : levels[index].name, x, y - 48);
+          ctx.font = '8px Consolas, monospace';
+          ctx.fillStyle = open ? color : '#a9a0bb';
+          ctx.fillText(rating, x, y - 38);
+        }
+
+        ctx.fillStyle = open ? '#201b34' : '#252139';
+        ctx.fillRect(x - 16, y - 29, 32, 29);
+        ctx.fillRect(x - 13, y - 32, 26, 3);
+        ctx.fillStyle = doorColor;
+        ctx.fillRect(x - 13, y - 32, 26, 2);
+        ctx.fillRect(x - 16, y - 29, 2, 29);
+        ctx.fillRect(x + 14, y - 29, 2, 29);
+        ctx.fillRect(x - 17, y - 1, 34, 1);
+
+        if (open) {
+          ctx.fillStyle = '#3c3a54';
+          ctx.fillRect(x - 11, y - 16, 22, 12);
+          ctx.fillStyle = color;
+          const light = (Math.floor(time * 17) + number * 4) % 18;
+          ctx.fillRect(x - 10 + light, y - 14, 2, 1);
+          ctx.fillRect(x + 8 - light, y - 6, 2, 1);
+        }
+
+        ctx.font = 'bold 9px Consolas, monospace';
+        ctx.fillStyle = open ? '#fff2de' : '#b5abc9';
+        ctx.fillText(isTutorial ? 'T' : twoDigits(number), x, y - 20);
+        if (playable) {
+          const found = foundBlueCoins.has(blueCoinId(index));
+          ctx.fillStyle = found ? '#80dcff' : '#50658a';
+          ctx.fillRect(x + 9, y - 24, 4, 4);
+          if (!found) {
+            ctx.fillStyle = '#252139';
+            ctx.fillRect(x + 10, y - 23, 2, 2);
+          }
+        }
+        ctx.font = 'bold 7px Consolas, monospace';
+        ctx.fillStyle = doorColor;
+        ctx.fillText(!playable ? 'SOON' : cleared ? 'CLEAR' : open ? 'OPEN' : 'LOCKED', x, y - 8);
+      }
+
+      if (portalHint > 0 && lockedDoorIndex >= 0) {
+        const door = doors.find(door => door.number === lockedDoorIndex);
+        drawGuide(lockedDoorMessage(lockedDoorIndex), { x: door.x, y: door.y - 52 });
+        return;
+      }
+
+      if (level === expansionLobby || (tutorialCleared && clearedLevels > 0)) return;
+      const door = lobbyDoors[tutorialCleared ? 1 : 0];
+      const label = tutorialCleared ? 'Jump into the level 1 door' : 'Jump into the tutorial door';
+      drawGuide(label, { x: door.x, y: door.y - 52 });
+    }
+
+    function secretDoorX() { return secretLanding[0] + secretLanding[2] / 2; }
+
+    function drawSecretDoor() {
+      const x = secretDoorX();
+      const y = secretLanding[1];
+      const playerCenter = player.x + player.w / 2;
+      if (player.y + player.h > y + 28 || Math.abs(playerCenter - x) > 48) return;
+
+      const open = secretUnlocked();
+      drawPortalFrame(x, y, open);
+      const title = secretPartTwoCleared ? 'Secret Level · Cleared' : secretCleared ? 'Secret Level · Part 2' : 'Secret Level';
+      const label = open ? title : `Secret Level · ${blueCoinProgress()} blue coins`;
+      drawHint(label, x, y - 45);
+    }
+
+    function drawLobbyGateway({ x, signX, label }) {
+      drawPortalFrame(x, lobbyFloor, true);
+      ctx.font = 'bold 8px Consolas, monospace';
+      ctx.textAlign = 'center';
+      const signWidth = Math.ceil(ctx.measureText(label).width) + 26;
+      const left = Math.round(signX - signWidth / 2);
+      const direction = Math.sign(x - signX);
+      const arrowX = Math.round(signX + direction * (signWidth / 2 - 9));
+
+      ctx.fillStyle = '#9b7a60';
+      ctx.fillRect(left + 7, lobbyFloor - 14, 2, 14);
+      ctx.fillRect(left + signWidth - 9, lobbyFloor - 14, 2, 14);
+      ctx.fillRect(left, lobbyFloor - 27, signWidth, 17);
+      ctx.fillStyle = '#392d37';
+      ctx.fillRect(left + 1, lobbyFloor - 26, signWidth - 2, 15);
+      ctx.fillStyle = '#ffdda0';
+      ctx.fillText(label, signX - direction * 5, lobbyFloor - 16);
+      ctx.fillRect(arrowX - 3, lobbyFloor - 20, 7, 2);
+      ctx.fillRect(arrowX + direction * 2, lobbyFloor - 22, 1, 6);
+      ctx.fillRect(arrowX + direction * 3, lobbyFloor - 21, 1, 4);
+    }
+
+    function drawWings(x, y, actor) {
+      const lift = actor.grounded ? 0 : Math.round(Math.sin(time * 20) * 2);
+      for (const direction of [-1, 1]) {
+        const root = x + 5 + direction * 2;
+        const tip = root + direction * 9;
+        polygon(ctx, '#3694b1', [[root, y + 5], [tip, y - 1 + lift], [tip, y + 5],
+          [tip - direction * 3, y + 9], [root, y + 10]]);
+        polygon(ctx, '#defaff', [[root, y + 6], [tip + direction, y + lift], [tip, y + 4],
+          [tip - direction * 4, y + 8], [root, y + 8]]);
+      }
+    }
+
+    function drawPlayer(actor = player) {
+      if (transition > 0) return;
+      const y = Math.round(actor.y);
+      const x = Math.round(actor.x) - 1;
+      const stride = actor === player && actor.grounded && Math.abs(actor.vx) > 30 ? Math.floor(time * 16) % 2 : 0;
+      ctx.fillStyle = '#100a21aa';
+      if (actor.grounded) ctx.fillRect(x - 1, y + actor.h, 15, 2);
+      if (actor.wings) drawWings(x, y, actor);
+      for (const [row, line] of sprite.entries()) {
+        for (const [column, pixel] of [...line].entries()) {
+          const color = spriteColors[pixel];
+          if (!color) continue;
+          ctx.fillStyle = actor === partner && pixel === 'r' ? '#779ee8' : color;
+          const shift = row > 10 && column < 5 ? stride : 0;
+          const px = actor.facing > 0 ? column - shift : 11 - column + shift;
+          ctx.fillRect(x + px, y + row - (row > 10 && column > 6 ? stride : 0), 1, 1);
+        }
+      }
+    }
+
+    function drawSplitScreen() {
+      const middle = width / 2;
+      ctx.fillStyle = '#120e22';
+      ctx.fillRect(middle - 2, 0, 4, height);
+      ctx.font = 'bold 9px Consolas, monospace';
+      ctx.textAlign = 'center';
+      const open = portalOpen();
+      for (const actor of [lead, partner]) {
+        const active = player === actor;
+        const side = actor === lead ? 'LEFT' : 'RIGHT';
+        const x = (actor.minX + actor.maxX) / 2;
+        const color = actor === lead ? '#ffb2b0' : '#a9dbff';
+        const status = open && atPortal(actor) ? 'AT EXIT' : active ? 'ACTIVE' : 'WAITING';
+        ctx.fillStyle = '#181329';
+        ctx.fillRect(x - 49, 5, 98, 16);
+        ctx.fillStyle = active ? color : '#b2a5c4';
+        ctx.fillText(`${side} · ${status}`, x, 16);
+        if (active) {
+          ctx.fillStyle = color;
+          ctx.fillRect(actor.minX + 3, 0, middle - 6, 2);
+          ctx.fillRect(actor.minX + 3, height - 2, middle - 6, 2);
+        }
+      }
+    }
+
+    function draw() {
+      drawBackground();
+      drawPlatforms();
+      if (levelIndex === null) {
+        drawLobbyDoors();
+        if (level === expansionLobby) drawSecretDoor();
+        for (const gateway of activeLobbyGateways()) drawLobbyGateway(gateway);
+      } else {
+        if (levelIndex === tutorialIndex) drawTutorialWelcome();
+        drawPads();
+        drawPortal();
+        drawPickups();
+        drawBlueCoin();
+        drawWingBox();
+        drawEnemies();
+        drawMatchingMechanics();
+        drawGameplayGuide();
+      }
+      drawPlayer(lead);
+      if (partner) drawPlayer(partner);
+      for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.min(1, Math.max(0, p.life * 4));
+        const size = p.life > 0.2 ? 2 : 1;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), size, size);
+      }
+      ctx.globalAlpha = 1;
+      if (partner) drawSplitScreen();
+    }
+
+    function touchHeld(action) {
+      for (const button of touchPointers.values()) if (button.dataset.touch === action) return true;
+      return false;
+    }
+
+    function releaseTouch(pointerId) {
+      const button = touchPointers.get(pointerId);
+      if (!button) return;
+      touchPointers.delete(pointerId);
+      if (!touchHeld(button.dataset.touch)) button.classList.remove('held');
+    }
+
+    function clearControls() {
+      keys.clear();
+      for (const button of touchPointers.values()) button.classList.remove('held');
+      touchPointers.clear();
+    }
+
+    function nativeFullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
+
+    function updateFullscreenButton() {
+      const active = Boolean(nativeFullscreenElement() || expandedView);
+      const label = active ? 'Exit full screen' : 'Full screen';
+      fullscreenButton.setAttribute('aria-pressed', String(active));
+      fullscreenButton.setAttribute('aria-label', label);
+      fullscreenButton.title = label;
+      document.body.classList.toggle('game-expanded', active);
+    }
+
+    async function toggleFullscreen() {
+      if (fullscreenButton.disabled) return;
+      const native = nativeFullscreenElement();
+      fullscreenButton.disabled = true;
+      try {
+        if (native) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          await exit?.call(document);
+        } else if (expandedView) {
+          expandedView = false;
+        } else {
+          const target = document.documentElement;
+          const enter = target.requestFullscreen || target.webkitRequestFullscreen;
+          if (enter) await enter.call(target);
+          else expandedView = true;
+        }
+      } catch {
+        if (!native) expandedView = true;
+      } finally {
+        updateFullscreenButton();
+        fullscreenButton.disabled = false;
+        fullscreenButton.blur();
+      }
+    }
+
+    touchControls.addEventListener('pointerdown', event => {
+      const button = event.target.closest('button[data-touch]');
+      if (!button || button.hidden || event.button !== 0 || creatorOpen || transition > 0) return;
+      event.preventDefault();
+      unlockAudio();
+      button.setPointerCapture(event.pointerId);
+      touchPointers.set(event.pointerId, button);
+      button.classList.add('held');
+      const action = button.dataset.touch;
+      if (action === 'jump') player.buffer = 0.12;
+      else if (action === 'drop') dropThroughFloor();
+      else if (action === 'switch' && partner) switchCharacter();
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      touchControls.addEventListener(event, event => releaseTouch(event.pointerId));
+    }
+    fullscreenButton.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearControls();
+        player.buffer = 0;
+      }
+    });
+
+    window.addEventListener('keydown', event => {
+      if (creatorOpen) {
+        if (event.code === 'Escape' && !event.repeat) {
+          event.preventDefault();
+          closeCreator();
+        } else if ((event.ctrlKey || event.metaKey) && !event.altKey && ['KeyZ', 'KeyY'].includes(event.code)
+            && !event.target?.matches?.('input, textarea, select, [contenteditable]')) {
+          event.preventDefault();
+          if (!event.repeat) {
+            if (event.code === 'KeyY' || event.shiftKey) stepCreatorHistory(creatorFuture, creatorHistory);
+            else stepCreatorHistory(creatorHistory, creatorFuture);
+          }
+        }
+        return;
+      }
+      if (!gameKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
+      if (event.code === 'Escape' && levelIndex === null) return;
+      if (event.code === 'KeyE' && !partner) return;
+      if (event.code === 'KeyC' && !creatorUnlocked()) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (event.code === 'KeyZ') {
+        resetProgress();
+        return;
+      }
+      if (transition > 0) return;
+      if (event.code === 'KeyC') {
+        openCreator();
+        return;
+      }
+      unlockAudio();
+      if (event.code === 'KeyR') {
+        returnToStart();
+        return;
+      }
+      if (event.code === 'Escape') {
+        returnToLobby();
+        return;
+      }
+      if (event.code === 'KeyE') {
+        switchCharacter();
+        return;
+      }
+      if (dropKeys.includes(event.code)) {
+        dropThroughFloor();
+        return;
+      }
+      keys.add(event.code);
+      if (jumpKeys.includes(event.code)) player.buffer = 0.12;
+    });
+
+    window.addEventListener('keyup', event => keys.delete(event.code));
+    window.addEventListener('blur', () => { clearControls(); player.buffer = 0; });
+    restartButton.addEventListener('click', event => {
+      if (transition <= 0) returnToStart();
+      event.currentTarget.blur();
+    });
+    lobbyButton.addEventListener('click', () => { if (transition <= 0) returnToLobby(); });
+    creatorButton.addEventListener('click', () => openCreator());
+    document.querySelector('#close-creator').addEventListener('click', closeCreator);
+    document.querySelector('#play-creator').addEventListener('click', playCreatorLevel);
+    creatorUndo.addEventListener('click', () => stepCreatorHistory(creatorHistory, creatorFuture));
+    creatorRedo.addEventListener('click', () => stepCreatorHistory(creatorFuture, creatorHistory));
+    creatorEraseAll.addEventListener('click', eraseCreatorLayout);
+    document.querySelector('#creator-export').addEventListener('click', exportCreatorLevel);
+    document.querySelector('#creator-import').addEventListener('click', () => creatorFile.click());
+    creatorFile.addEventListener('change', () => {
+      const file = creatorFile.files?.[0];
+      creatorFile.value = '';
+      return importCreatorLevel(file);
+    });
+    creatorName.addEventListener('input', () => {
+      const before = JSON.stringify(creatorDraft);
+      creatorDraft.name = creatorName.value.slice(0, 32);
+      recordCreatorEdit(before);
+    });
+    creatorBackground.addEventListener('change', () => {
+      const theme = creatorBackground.value;
+      if (!Object.hasOwn(creatorThemes, theme)) return;
+      const before = JSON.stringify(creatorDraft);
+      creatorDraft.theme = theme;
+      if (recordCreatorEdit(before)) drawCreator();
+    });
+    creatorSplit.addEventListener('click', toggleCreatorSplit);
+    creatorTools.addEventListener('click', event => {
+      const button = event.target.closest('button[data-tool]');
+      if (!button) return;
+      creatorTool = button.dataset.tool;
+      syncCreatorTools();
+    });
+    creatorPalette.addEventListener('click', event => {
+      const button = event.target.closest('button[data-color]');
+      if (!button || !creatorColors.includes(button.dataset.color)) return;
+      creatorColor = button.dataset.color;
+      for (const option of creatorPalette.querySelectorAll('button')) {
+        option.setAttribute('aria-pressed', String(option === button));
+      }
+    });
+    creatorCanvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      const cell = creatorPointerCell(event);
+      if (cell === null) return;
+      finishCreatorStroke();
+      creatorCanvas.focus();
+      creatorCanvas.setPointerCapture(event.pointerId);
+      creatorCursor = cell;
+      const canPaint = creatorTerrain.includes(creatorTool) || creatorTool === 'erase' || creatorTool === 'wall';
+      creatorStroke = canPaint ? cell : null;
+      const before = JSON.stringify(creatorDraft);
+      if (canPaint) creatorStrokeStart = before;
+      if (editCreatorCell(cell)) {
+        if (canPaint) saveCreatorDraft();
+        else recordCreatorEdit(before);
+      }
+      drawCreator();
+    });
+    creatorCanvas.addEventListener('pointermove', event => {
+      const cell = creatorPointerCell(event);
+      if (cell === creatorCursor) return;
+      creatorCursor = cell;
+      if (creatorStroke !== null && cell !== null) {
+        paintCreatorStroke(creatorStroke, cell);
+        creatorStroke = cell;
+      }
+      drawCreator();
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) creatorCanvas.addEventListener(event, finishCreatorStroke);
+    creatorCanvas.addEventListener('keydown', event => {
+      const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const move = moves[event.code];
+      if (move) {
+        event.preventDefault();
+        const cell = creatorCursor ?? creatorMarkers().start ?? creatorColumns;
+        const column = Math.max(0, Math.min(creatorColumns - 1, cell % creatorColumns + move[0]));
+        const row = Math.max(1, Math.min(creatorRows - 1, Math.floor(cell / creatorColumns) + move[1]));
+        creatorCursor = creatorCell(column, row);
+        drawCreator();
+      } else if (event.code === 'Space' || event.code === 'Enter') {
+        event.preventDefault();
+        creatorCursor ??= creatorMarkers().start ?? creatorColumns;
+        const before = JSON.stringify(creatorDraft);
+        if (!event.repeat && editCreatorCell(creatorCursor)) recordCreatorEdit(before);
+        drawCreator();
+      }
+    });
+    soundButton.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundButton.setAttribute('aria-pressed', String(soundEnabled));
+      soundLabel.textContent = soundEnabled ? 'Sound on' : 'Sound off';
+      soundButton.setAttribute('aria-label', soundLabel.textContent);
+      if (soundEnabled) unlockAudio();
+      soundButton.blur();
+    });
+
+    for (const [theme, scene] of Object.entries(creatorThemes)) {
+      const option = document.createElement('option');
+      option.value = theme;
+      option.textContent = scene.name;
+      creatorBackground.append(option);
+    }
+    showLobby();
+    let previous = performance.now();
+    let lag = 0;
+    function frame(now) {
+      lag = creatorOpen ? 0 : lag + Math.min(0.05, (now - previous) / 1000);
+      previous = now;
+      while (!creatorOpen && lag >= step) {
+        update(step);
+        lag -= step;
+      }
+      if (!creatorOpen) draw();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
