@@ -300,6 +300,7 @@
       .brand p { display: none; }
       .actions { flex-shrink: 1; flex-wrap: wrap; gap: 5px; }
       header button, .creator-panel button { min-height: 44px; }
+      .creator-name select { min-height: 44px; }
       .text-free .actions button { width: 44px; }
       #fullscreen-game { display: grid; width: 44px; padding: 0; place-items: center; }
       .controls { display: none; }
@@ -376,6 +377,17 @@
         <label class="creator-name">Background
           <select id="creator-background"></select>
         </label>
+        <label class="creator-name">Weather
+          <select id="creator-weather">
+            <option value="clear">Clear</option>
+            <option value="wind">Wind</option>
+            <option value="snow">Snow</option>
+            <option value="rain">Rain</option>
+            <option value="snowstorm">Snowstorm</option>
+            <option value="meteors">Meteors</option>
+            <option value="storm">Meteor storm</option>
+          </select>
+        </label>
         <button type="button" id="creator-split" aria-pressed="false">Two characters</button>
         <div class="actions">
           <button type="button" id="creator-import">Import level</button>
@@ -392,6 +404,7 @@
         <button type="button" data-tool="wings" aria-pressed="false" style="--tool-color:#8edbff">Wing box</button>
         <button type="button" data-tool="button" aria-pressed="false" style="--tool-color:#ff938e">Button</button>
         <button type="button" data-tool="wall" aria-pressed="false" style="--tool-color:#83d7ff">Wall</button>
+        <button type="button" data-tool="steel" aria-pressed="false" style="--tool-color:#a8bbce">Unbreakable Wall</button>
         <button type="button" id="creator-start-tool" data-tool="start" aria-pressed="false" style="--tool-color:#fff1d2">Start</button>
         <button type="button" id="creator-exit-tool" data-tool="exit" aria-pressed="false" style="--tool-color:#9bffe5">Portal</button>
         <button type="button" id="creator-partner-start-tool" data-tool="partnerStart" aria-pressed="false" style="--tool-color:#a9dbff" hidden>Start 2</button>
@@ -433,7 +446,7 @@
         </div>
         <div class="hud-objectives" id="lobby-progress" hidden>
           <div class="hud-item"><span class="hud-label" id="cleared-label">CLEARED</span><output class="count" id="cleared-count" aria-labelledby="cleared-label"></output></div>
-          <div class="hud-item"><span class="coin-icon blue" aria-hidden="true"></span><span class="hud-label" id="blue-coin-label">BLUE COINS</span><output class="blue-count" id="blue-coin-count" aria-labelledby="blue-coin-label"></output></div>
+          <div class="hud-item" id="blue-coin-objective"><span class="coin-icon blue" aria-hidden="true"></span><span class="hud-label" id="blue-coin-label">BLUE COINS</span><output class="blue-count" id="blue-coin-count" aria-labelledby="blue-coin-label"></output></div>
         </div>
       </div>
       <div class="screen">
@@ -497,6 +510,7 @@
     const lobbyStatus = document.querySelector('#lobby-status');
     const lobbyProgress = document.querySelector('#lobby-progress');
     const clearedOutput = document.querySelector('#cleared-count');
+    const blueCoinObjective = document.querySelector('#blue-coin-objective');
     const blueCoinOutput = document.querySelector('#blue-coin-count');
     const lobbyControl = document.querySelector('#lobby-control');
     const lobbyControlLabel = document.querySelector('#lobby-control-label');
@@ -513,6 +527,7 @@
     const creatorHelp = document.querySelector('#creator-help');
     const creatorName = document.querySelector('#creator-name');
     const creatorBackground = document.querySelector('#creator-background');
+    const creatorWeather = document.querySelector('#creator-weather');
     const creatorSplit = document.querySelector('#creator-split');
     const creatorStartTool = document.querySelector('#creator-start-tool');
     const creatorExitTool = document.querySelector('#creator-exit-tool');
@@ -529,7 +544,7 @@
     const difficulties = [
       ['Very Easy', '#9ff2bb'], ['Easy', '#bfe8a1'], ['Getting Harder', '#f4e580'],
       ['Medium', '#ffc985'], ['Hard', '#ffa491'], ['Very Hard', '#ff92b0'],
-      ['Impossible', '#f5a8ff']
+      ['Impossible', '#f5a8ff'], ['How?', '#ff8b67']
     ];
     difficulty.style.setProperty('--difficulty-count', String(difficulties.length));
 
@@ -815,6 +830,114 @@
     };
     const secretStages = [secretLevel, secretPartTwo];
 
+    const howStart = creatorIndex + 1;
+    const howLevels = [
+      {
+        name: 'Jetstream', start: [26, 246], portal: [78, 33], intro: 'wind',
+        tip: 'Watch the wind before jumping. Steel blocks are solid on every side, even when you drop.',
+        platforms: [[0, 246, 64], [88, 224, 45], [160, 190, 43], [229, 207, 54], [313, 175, 47],
+          [407, 198, 66], [448, 94, 58], [348, 67, 48], [243, 89, 48], [155, 60, 55], [48, 33, 58]],
+        pads: [[5, 48]], enemies: [2, 4, 8], crumbling: [3, 7],
+        buttons: [[1, 21, 'blue']], barriers: [[479, -45, 10, 139, 'blue']],
+        blocks: [[271, 183, 12, 24], [399, 101, 24, 26]], weather: { wind: 38 },
+        paint: paintSkyfall, starsInSky: 23, sky: ['#131d33', '#263a54', '#526d82', '#9c8185'],
+        rock: ['#fad1a7', '#977c86', '#575670', '#373b56'], seed: 1631
+      },
+      {
+        name: 'Whiteout', start: [483, 246], portal: [454, 62], intro: 'ice',
+        tip: 'Snow covers the ice. Brake early or use a double jump to recover.',
+        platforms: [[450, 246, 62], [356, 224, 52], [265, 146, 53], [178, 167, 47], [77, 136, 54],
+          [12, 74, 40], [99, 47, 51], [204, 72, 48], [301, 45, 54], [410, 62, 68]],
+        ice: [1, 2, 4, 5, 8], wingBox: [0, 11], pads: [], enemies: [2, 4, 8], crumbling: [3, 7],
+        buttons: [[1, 38, 'white'], [6, 19, 'purple']],
+        barriers: [[242, 46, 11, 126, 'white'], [380, -85, 11, 147, 'purple']],
+        blocks: [[330, 147, 17, 26], [159, 83, 16, 29]], weather: { snow: true },
+        paint: paintAurora, starsInSky: 65, sky: ['#102337', '#235066', '#50788e', '#827eaa'],
+        rock: ['#d3edff', '#759db6', '#496883', '#2b4263'], planet: ['#7587a9', '#547286', '#385368', '#b2e2f5'],
+        orbit: [400, 66, 29], seed: 1699
+      },
+      {
+        name: 'Floodline', start: [32, 62], portal: [41, 253], intro: 'puddle',
+        tip: 'Puddles can carry you off an edge. Drop through ledges to reach the lower route.',
+        platforms: [[0, 62, 70], [102, 80, 54], [193, 51, 48], [280, 80, 49], [376, 60, 67], [457, 131, 55],
+          [378, 178, 54], [277, 154, 60], [187, 207, 53], [94, 158, 56], [8, 136, 54], [113, 237, 50], [17, 253, 66]],
+        puddles: [[1, 8, 40], [3, 5, 39], [4, 12, 45], [7, 7, 47], [8, 9, 39]],
+        pads: [[7, 51]], enemies: [3, 6, 9], crumbling: [2, 10],
+        buttons: [[4, 26, 'green'], [8, 17, 'red']],
+        barriers: [[444, -42, 10, 166, 'green'], [84, 204, 10, 53, 'red']],
+        blocks: [[347, 131, 15, 23], [72, 194, 12, 21]], weather: { rain: true },
+        paint: paintStation, starsInSky: 0, sky: ['#111e31', '#1d3d4d', '#2f5d65', '#526e77'],
+        rock: ['#afc9be', '#648e85', '#38636b', '#25404e'], orbit: [153, 64, 32], seed: 1777
+      },
+      {
+        name: 'Impact Relay', start: [25, 249], portal: [49, 74], intro: 'meteor',
+        partnerStart: [488, 247], partnerPortal: [489, 64],
+        tip: 'A red column marks the next meteor. Relay the switches and park both characters at their exits.',
+        platforms: [[0, 249, 56], [72, 225, 51], [153, 195, 58], [112, 118, 53], [28, 143, 57], [25, 74, 53],
+          [454, 247, 58], [365, 224, 57], [278, 194, 61], [344, 128, 56], [433, 149, 55], [449, 64, 63]],
+        pads: [[2, 43], [8, 17]], wingBoxes: [[0, 42], [6, 12]], enemies: [2, 8, 10], crumbling: [3, 9],
+        buttons: [[1, 27, 'blue'], [7, 24, 'red'], [3, 28, 'purple'], [10, 43, 'yellow']],
+        barriers: [[424, -80, 11, 304, 'blue'], [140, -70, 11, 265, 'red'],
+          [410, -80, 11, 209, 'purple'], [85, -80, 11, 223, 'yellow']],
+        blocks: [[211, 128, 18, 19], [334, 81, 17, 18]],
+        weather: { wind: 21, meteors: { interval: 2.15, targets: [[108, 225], [319, 194], [171, 195], [449, 149], [137, 118]] } },
+        paint: paintFoundry, starsInSky: 34, sky: ['#28172d', '#4b263d', '#78374b', '#b45b53'],
+        rock: ['#ffd4aa', '#c07c69', '#774858', '#4b354e'], seed: 1847
+      },
+      {
+        name: 'Last Forecast', start: [24, 249], portal: [30, 61],
+        partnerStart: [489, 247], partnerPortal: [489, 50],
+        tip: 'Use both sides. Six switches, two exits, and every hazard stand between you and the final clear.',
+        platforms: [[0, 249, 55], [66, 228, 48], [148, 205, 49], [194, 168, 47], [135, 85, 49],
+          [59, 107, 48], [8, 61, 45], [66, 152, 45], [455, 247, 57], [366, 227, 57],
+          [278, 203, 55], [338, 137, 53], [428, 118, 55], [355, 57, 51], [453, 50, 59]],
+        ice: [1, 5, 7], puddles: [[9, 6, 42], [12, 6, 41], [13, 5, 36]], crumbling: [4, 11],
+        pads: [[3, 22], [10, 20]], wingBoxes: [[0, 43], [8, 12]], enemies: [2, 7, 9, 12],
+        buttons: [[1, 22, 'yellow'], [9, 39, 'blue'], [4, 23, 'purple'], [12, 34, 'red'],
+          [5, 24, 'green'], [13, 24, 'white']],
+        barriers: [[437, -75, 11, 302, 'yellow'], [128, -60, 11, 265, 'blue'],
+          [400, -74, 11, 192, 'purple'], [116, -70, 11, 196, 'red'],
+          [416, -110, 11, 205, 'green'], [444, -120, 11, 216, 'white']],
+        blocks: [[227, 97, 16, 22], [186, 121, 16, 17], [303, 103, 19, 20], [388, 164, 14, 17]],
+        weather: { wind: 40, snow: true, rain: true,
+          meteors: { interval: 1.85, targets: [[175, 205], [374, 227], [206, 168], [471, 118], [83, 152], [359, 137]] } },
+        paint: paintMirrorCrossing, starsInSky: 31, sky: ['#171732', '#26354e', '#593950', '#8e545e'],
+        rock: ['#efccd5', '#ae8fae', '#634d74', '#3b395b'], seed: 1919
+      },
+      {
+        name: 'Eye of the Storm', start: [26, 233], portal: [27, 37],
+        partnerStart: [482, 249], partnerPortal: [367, 47],
+        tip: 'Relay six switches across the storm. Look for red meteor warnings before you take off.',
+        platforms: [[0, 233, 60], [83, 212, 51], [172, 190, 53], [194, 101, 49],
+          [104, 119, 53], [35, 87, 52], [7, 37, 48], [69, 169, 48],
+          [449, 249, 63], [359, 228, 56], [278, 185, 51], [353, 126, 56],
+          [439, 158, 56], [430, 78, 59], [340, 47, 51], [276, 94, 46]],
+        ice: [1, 4, 7], puddles: [[9, 3, 43], [10, 4, 39], [12, 4, 42], [13, 9, 41]],
+        crumbling: [3, 11, 15], pads: [[2, 43]], wingBoxes: [[0, 44], [8, 15]], enemies: [[2, 20], 5, 9, 12],
+        buttons: [[1, 23, 'red'], [9, 38, 'blue'], [3, 28, 'purple'],
+          [10, 28, 'green'], [7, 24, 'yellow'], [12, 42, 'white']],
+        barriers: [[427, -82, 11, 310, 'red'], [149, -80, 11, 292, 'blue'],
+          [336, -85, 11, 241, 'purple'], [166, -85, 11, 210, 'green'],
+          [418, -100, 11, 252, 'yellow'], [93, -106, 11, 232, 'white']],
+        blocks: [[202, 132, 17, 18], [63, 180, 16, 16], [303, 138, 19, 16], [410, 95, 14, 16]],
+        weather: { wind: 45, snow: true, rain: true,
+          meteors: { interval: 1.7, targets: [[114, 212], [377, 228], [189, 190], [451, 158], [130, 119], [307, 94]] } },
+        paint: paintVaultCore, starsInSky: 16, sky: ['#171321', '#34283f', '#583849', '#793d53'],
+        rock: ['#f0cad8', '#9d82a6', '#5b496d', '#382b4c'], seed: 2027
+      }
+    ];
+
+    const howDoors = howLevels.map((_, slot) => ({
+      number: levels.length + slot + 1, x: 50 + 82 * slot, y: slot % 2 ? 198 : 205
+    }));
+    const howLobby = {
+      name: 'How? Lobby', platforms: [[0, lobbyFloor, width], ...howDoors.map(({ x, y }) => [x - 30, y, 60])],
+      paint: paintVaultCore, starsInSky: 67, sky: ['#291528', '#472338', '#713c51', '#995854'],
+      rock: ['#f7b19d', '#a96c76', '#674256', '#422e49'], seed: 1553
+    };
+    const howGateway = { x: 256, signX: 207, label: 'How?', enter: () => showHowLobby(0, undefined, 39) };
+    const fromHowGateway = { x: 17, signX: 91, label: 'Back to levels 7-14', enter: () => showExpansionLobby(undefined, 280) };
+
     // Introduce each new mechanic with an in-game guide. Add its text and target
     // here, then set the introductory level's intro to that guide's name.
     const mechanicGuides = {
@@ -854,6 +977,26 @@
           const [first, state] = crumblingPlatforms.entries().next().value ?? [];
           if (first && !state.touched) return { x: first[0] + first[2] / 2, y: first[1] };
         }
+      },
+      wind: {
+        text: 'Wind pushes you in the air',
+        target: () => ({ x: 130, y: 180 })
+      },
+      block: {
+        text: 'Steel blocks never break',
+        target: () => ({ x: 277, y: 182 })
+      },
+      ice: {
+        text: 'Brake early on snowy ice',
+        target: () => ({ x: 385, y: 224 })
+      },
+      puddle: {
+        text: 'Puddles make you slide',
+        target: () => ({ x: 130, y: 80 })
+      },
+      meteor: {
+        text: 'Leave the red column before impact',
+        target: () => ({ x: 108, y: 204 })
       },
       exit: {
         text: 'Go through the portal to exit',
@@ -901,6 +1044,7 @@
     const tutorialKey = 'starhop-tutorial-clear';
     const secretClearKey = 'starhop-secret-clear';
     const secretPartTwoKey = 'starhop-secret-part-two-clear';
+    const howProgressKey = 'starhop-how-cleared';
     const creatorSaveKey = 'starhop-creator-level';
     const requiredBlueCoins = [tutorialIndex, ...levels.keys()].map(blueCoinId);
     const foundBlueCoins = new Set(requiredBlueCoins.filter(id => readProgress(blueCoinSaveKey(id), 1) === 1));
@@ -911,6 +1055,7 @@
     let tutorialCleared = restoreProgress(tutorialKey, 1) === 1;
     let secretCleared = readProgress(secretClearKey, 1) === 1;
     let secretPartTwoCleared = readProgress(secretPartTwoKey, 1) === 1;
+    let howCleared = readProgress(howProgressKey, howLevels.length);
     let lockedDoorIndex = -1;
     let pickups;
     let blueCoin;
@@ -922,6 +1067,9 @@
     let barriers;
     let wingBoxes;
     let crumblingPlatforms;
+    let weatherTime = 0;
+    let icePlatforms = new Set();
+    let puddles = [];
     const pressedColors = new Set();
     let particles = [];
     let backdrop;
@@ -948,7 +1096,18 @@
       moon: levels[0], aurora: levels[1], galaxy: levels[2], mars: levels[3], crystals: levels[4], station: levels[5],
       switchyard: levels[6], chromatic: levels[7], hangar: levels[8], reliquary: levels[9], foundry: levels[10],
       skyfall: levels[11], workshop: levels[12], mirror: levels[13], training: tutorial, mainLobby: lobby,
-      expansionLobby, blueVault: secretLevel, vaultCore: secretPartTwo
+      expansionLobby, blueVault: secretLevel, vaultCore: secretPartTwo, howLobby,
+      jetstream: howLevels[0], whiteout: howLevels[1], floodline: howLevels[2],
+      impactRelay: howLevels[3], lastForecast: howLevels[4], eyeOfTheStorm: howLevels[5]
+    };
+    const creatorWeatherModes = {
+      clear: {},
+      wind: { wind: 36, tip: 'Wind pushes you in the air.' },
+      snow: { snow: true, tip: 'Snow makes platforms icy. Brake before the edge.' },
+      rain: { rain: true, tip: 'Rain leaves slippery puddles on platforms.' },
+      snowstorm: { snow: true, wind: 38, tip: 'Gusts push you between icy platforms.' },
+      meteors: { meteors: true, tip: 'Move away from red warning columns before the meteors hit.' },
+      storm: { rain: true, wind: 40, meteors: true, tip: 'Watch for meteors while crossing windy jumps and slippery puddles.' }
     };
     const creatorPreviews = new Map();
     const creatorGrid = 16;
@@ -958,6 +1117,7 @@
     const creatorItems = ['coin', 'spring', 'enemy', 'wings'];
     const creatorMarkerTools = ['start', 'exit', 'partnerStart', 'partnerExit'];
     const creatorColors = Object.keys(buttonColors);
+    const creatorWallTypes = [...creatorColors, 'steel'];
 
     function twoDigits(value) { return String(value).padStart(2, '0'); }
 
@@ -968,17 +1128,22 @@
 
     function blueCoinSaveKey(id) { return `starhop-blue-coin-${id}`; }
 
-    function blueCoinCount() { return requiredBlueCoins.filter(id => foundBlueCoins.has(id)).length; }
-
     function secretUnlocked() { return requiredBlueCoins.every(id => foundBlueCoins.has(id)); }
 
-    function blueCoinProgress() { return `${twoDigits(blueCoinCount())} / ${twoDigits(requiredBlueCoins.length)}`; }
+    function blueCoinProgress() {
+      return `${twoDigits(foundBlueCoins.size)} / ${twoDigits(requiredBlueCoins.length)}`;
+    }
 
     function isSecretStage(index) { return index === secretIndex || index === secretPartTwoIndex; }
 
+    function isHowStage(index) { return index >= howStart && index < howStart + howLevels.length; }
+
+    function howUnlocked() { return secretCleared && secretPartTwoCleared; }
+
     function difficultyIndex(index) {
+      if (isHowStage(index)) return difficulties.length - 1;
       return isSecretStage(index) ? secretStages[index - secretIndex].difficulty
-        : Math.min(Math.floor(index / 2), difficulties.length - 1);
+        : Math.floor(index / 2);
     }
 
     function restoreProgress(key, max) {
@@ -1028,6 +1193,11 @@
       } else if (levelIndex === secretPartTwoIndex) {
         secretPartTwoCleared = true;
         saveProgress(secretPartTwoKey, 1, 1);
+      } else if (isHowStage(levelIndex)) {
+        if (levelIndex === howStart + howCleared) {
+          howCleared++;
+          saveProgress(howProgressKey, howCleared, howLevels.length);
+        }
       } else if (levelIndex === clearedLevels) {
         clearedLevels++;
         saveProgress(progressKey, clearedLevels, levels.length);
@@ -1035,13 +1205,14 @@
     }
 
     function resetProgress() {
-      const saveKeys = new Set([progressKey, tutorialKey, secretClearKey, secretPartTwoKey, ...requiredBlueCoins.map(blueCoinSaveKey),
+      const saveKeys = new Set([progressKey, tutorialKey, secretClearKey, secretPartTwoKey, howProgressKey, ...requiredBlueCoins.map(blueCoinSaveKey),
         blueCoinSaveKey('secret')]);
       try {
         const storage = window.localStorage;
         for (let i = 0; i < storage.length; i++) {
           const key = storage.key(i);
-          if (key?.startsWith(`${progressKey}-`) || key?.startsWith(`${tutorialKey}-`)) saveKeys.add(key);
+          if (key?.startsWith(`${progressKey}-`) || key?.startsWith(`${tutorialKey}-`)
+              || key?.startsWith(blueCoinSaveKey('how-'))) saveKeys.add(key);
         }
         for (const key of saveKeys) storage.removeItem(key);
       } catch {
@@ -1051,6 +1222,7 @@
       tutorialCleared = false;
       secretCleared = false;
       secretPartTwoCleared = false;
+      howCleared = 0;
       foundBlueCoins.clear();
       showLobby(tutorialIndex, 'Progress reset');
     }
@@ -1086,6 +1258,7 @@
     function returnToStart() {
       clearControls();
       particles = [];
+      weatherTime = 0;
       transition = 0;
       portalHint = 0;
       lockedDoorIndex = -1;
@@ -1124,10 +1297,15 @@
       enterLobby(lobby, door.x, notice, tip);
     }
 
-    function showExpansionLobby(notice = `Levels ${expansionStart}-${expansionEnd}`, x = width / 2) {
-      const tip = secretUnlocked() ? 'The Secret Level door is open.'
+    function showExpansionLobby(notice = `Levels ${expansionStart}-${expansionEnd}`, x = howUnlocked() ? 279 : width / 2) {
+      const tip = howUnlocked() ? 'Enter the How? portal on the lower floor.'
+        : secretUnlocked() ? 'The Secret Level door is open.'
         : 'Find the blue coin in every level to open the Secret Level.';
       enterLobby(expansionLobby, x, notice, `${tip} Use the back portal to return to levels 1-6.`);
+    }
+
+    function showHowLobby(slot = howCleared, notice = 'How? Difficulty', x = howDoors[Math.min(slot, howDoors.length - 1)].x) {
+      enterLobby(howLobby, x, notice, 'Clear each level to open the next How? door.');
     }
 
     function enterLobby(room, x, notice, tip) {
@@ -1142,12 +1320,16 @@
       barriers = [];
       wingBoxes = [];
       crumblingPlatforms = new Map();
+      icePlatforms = new Set();
+      puddles = [];
       pressedColors.clear();
       collected = 0;
       stomped = 0;
       updateSceneHud();
       nameOutput.textContent = notice;
-      clearedOutput.value = `${twoDigits(clearedLevels)} / ${twoDigits(levels.length)}`;
+      clearedOutput.value = room === howLobby ? `${twoDigits(howCleared)} / ${twoDigits(howLevels.length)}`
+        : `${twoDigits(clearedLevels)} / ${twoDigits(levels.length)}`;
+      blueCoinObjective.hidden = room === howLobby;
       blueCoinOutput.value = blueCoinProgress();
       mechanics.textContent = tip;
       message.textContent = ['Lobby', notice, mechanics.textContent].filter(Boolean).join('. ');
@@ -1159,8 +1341,10 @@
       levelIndex = index;
       const inTutorial = index === tutorialIndex;
       const inSecret = isSecretStage(index);
+      const inHow = isHowStage(index);
       const playtesting = index === creatorIndex;
-      level = inTutorial ? tutorial : inSecret ? secretStages[index - secretIndex] : playtesting ? creatorPlaytest : levels[index];
+      level = inTutorial ? tutorial : inSecret ? secretStages[index - secretIndex]
+        : inHow ? howLevels[index - howStart] : playtesting ? creatorPlaytest : levels[index];
       setTeam(level.start, level.partnerStart);
       collected = 0;
       stomped = 0;
@@ -1201,9 +1385,14 @@
         const [x, y] = level.platforms[platformIndex];
         return { x: x + offset, y, color };
       });
-      barriers = (level.barriers ?? []).map(([x, y, w, h, color]) => ({ x, y, w, h, color }));
+      barriers = [...(level.barriers ?? []), ...(level.blocks ?? [])].map(([x, y, w, h, color]) => ({ x, y, w, h, color }));
       crumblingPlatforms = new Map((level.crumbling ?? []).map(index => [level.platforms[index],
         { phase: 'solid', remaining: 0, touched: false }]));
+      icePlatforms = new Set((level.ice ?? []).map(index => level.platforms[index]));
+      puddles = (level.puddles ?? []).map(([index, offset, w]) => {
+        const platform = level.platforms[index];
+        return { platform, x: platform[0] + offset, y: platform[1], w };
+      });
       const boxLocations = level.wingBoxes ?? (level.wingBox ? [level.wingBox] : []);
       wingBoxes = boxLocations.map(([platformIndex, offset]) => {
         const [x, y] = level.platforms[platformIndex];
@@ -1225,13 +1414,15 @@
       } else if (playtesting) {
         message.textContent = `Playtest. ${level.name}. Escape returns to the creator.`;
       } else {
-        levelOutput.value = `${twoDigits(index + 1)} / ${twoDigits(levels.length)}`;
+        const number = inHow ? levels.length + index - howStart + 1 : index + 1;
+        const total = inHow ? levels.length + howLevels.length : levels.length;
+        levelOutput.value = `${twoDigits(number)} / ${twoDigits(total)}`;
         const rank = difficultyIndex(index);
         const [difficultyName, difficultyColor] = difficulties[rank];
         difficultyOutput.value = difficultyName;
         difficulty.style.setProperty('--difficulty-color', difficultyColor);
         difficulty.style.setProperty('--difficulty-filled', `${(rank + 1) / difficulties.length * 100}%`);
-        message.textContent = [inSecret ? `Secret level ${index - secretIndex + 1}` : `Level ${index + 1}`,
+        message.textContent = [inSecret ? `Secret level ${index - secretIndex + 1}` : `Level ${number}`,
           level.name, difficultyName, level.tip]
           .filter(Boolean).join('. ');
       }
@@ -1253,13 +1444,26 @@
     }
 
     function doorIsOpen(index) {
+      if (isHowStage(index)) return howUnlocked() && index - howStart <= howCleared;
       return index === tutorialIndex || (tutorialCleared && index < levels.length && index <= clearedLevels);
     }
 
-    function activeLobbyDoors() { return level === expansionLobby ? expansionDoors : lobbyDoors; }
+    function activeLobbyDoors() {
+      return level === howLobby ? howDoors : level === expansionLobby ? expansionDoors : lobbyDoors;
+    }
+
+    function lobbyDoorIndex(number) {
+      return level === howLobby ? howStart + number - levels.length - 1 : number - 1;
+    }
 
     function activeLobbyGateways() {
-      if (level === expansionLobby) return creatorUnlocked() ? [returnGateway, creatorGateway] : [returnGateway];
+      if (level === howLobby) return [fromHowGateway];
+      if (level === expansionLobby) {
+        const gateways = [returnGateway];
+        if (creatorUnlocked()) gateways.push(creatorGateway);
+        if (howUnlocked()) gateways.push(howGateway);
+        return gateways;
+      }
       return tutorialCleared && clearedLevels >= expansionStart - 1 ? [expansionGateway] : [];
     }
 
@@ -1285,7 +1489,7 @@
       }
       const door = activeLobbyDoors().find(door => player.y + player.h === door.y && Math.abs(centerX - door.x) < 14);
       if (!door) return;
-      const index = door.number - 1;
+      const index = lobbyDoorIndex(door.number);
       if (doorIsOpen(index)) {
         loadLevel(index);
         tone([[440, 0, 0.1], [660, 0.07, 0.16]]);
@@ -1297,13 +1501,13 @@
     }
 
     function lockedDoorMessage(doorIndex) {
-      if (doorIndex > levels.length) return `Level ${doorIndex} is coming soon`;
       if (!tutorialCleared) return 'Complete the tutorial to unlock level 1';
       return `Clear level ${doorIndex - 1} to unlock level ${doorIndex}`;
     }
 
     function returnToLobby() {
       if (levelIndex === creatorIndex) openCreator();
+      else if (isHowStage(levelIndex)) showHowLobby(levelIndex - howStart);
       else if (levelIndex >= expansionStart - 1) showExpansionLobby();
       else showLobby(levelIndex);
     }
@@ -1335,7 +1539,7 @@
       }
       return { name: 'My Level', tiles, items: { [creatorCell(10, 13)]: 'coin', [creatorCell(17, 11)]: 'coin' },
         buttons: {}, walls: {}, start: creatorCell(2, 15), exit: creatorCell(25, 9), theme: 'moon',
-        twoCharacters: false, split: null };
+        weather: 'clear', twoCharacters: false, split: null };
     }
 
     function normalizeCreatorDraft(draft) {
@@ -1349,9 +1553,10 @@
         })) : null;
       return { name: draft.name.slice(0, 32), tiles: slots(draft.tiles, creatorTerrain),
         items: slots(draft.items, creatorItems), buttons: slots(draft.buttons, creatorColors),
-        walls: slots(draft.walls, creatorColors), start: validCreatorCell(draft.start) ? draft.start : null,
+        walls: slots(draft.walls, creatorWallTypes), start: validCreatorCell(draft.start) ? draft.start : null,
         exit: validCreatorCell(draft.exit) ? draft.exit : null,
         theme: Object.hasOwn(creatorThemes, draft.theme) ? draft.theme : 'moon',
+        weather: typeof draft.weather === 'string' && Object.hasOwn(creatorWeatherModes, draft.weather) ? draft.weather : 'clear',
         twoCharacters: draft.twoCharacters === true && split !== null, split };
     }
 
@@ -1376,6 +1581,7 @@
     function syncCreatorDraftFields() {
       creatorName.value = creatorDraft.name;
       creatorBackground.value = creatorDraft.theme;
+      creatorWeather.value = creatorDraft.weather;
       const twoCharacters = creatorDraft.twoCharacters;
       creatorSplit.setAttribute('aria-pressed', String(twoCharacters));
       creatorStartTool.textContent = twoCharacters ? 'Start 1' : 'Start';
@@ -1389,10 +1595,14 @@
 
     function syncCreatorTools() {
       creatorPalette.hidden = creatorTool !== 'button' && creatorTool !== 'wall';
-      creatorHelp.textContent = creatorTool === 'wall' ? 'Drag to stack wall tiles. Match them with a button of the same color.'
-        : creatorTool === 'button' ? 'Place a button on a platform. It toggles all walls of its color.'
-          : creatorDraft.twoCharacters ? 'Place Start 1 and Portal 1 on the left, and Start 2 and Portal 2 on the right. Press E during play.'
-            : 'Click to place. Drag to paint platforms. On the grid, use arrows and Space to build.';
+      const help = {
+        wall: 'Drag to stack wall tiles. Match them with a button of the same color.',
+        steel: 'Place or drag steel wall tiles. They stay solid when you press switches.',
+        button: 'Place a button on a platform. It toggles all walls of its color.'
+      };
+      creatorHelp.textContent = help[creatorTool] ?? (creatorDraft.twoCharacters
+        ? 'Place Start 1 and Portal 1 on the left, and Start 2 and Portal 2 on the right. Press E during play.'
+        : 'Click to place. Drag to paint platforms. On the grid, use arrows and Space to build.');
       for (const option of creatorTools.querySelectorAll('button')) {
         option.setAttribute('aria-pressed', String(option.dataset.tool === creatorTool));
       }
@@ -1524,7 +1734,8 @@
     function openCreator(notice = '') {
       if (!creatorUnlocked()) return;
       if (levelIndex === null) creatorLobby = level;
-      else if (levelIndex !== creatorIndex) creatorLobby = levelIndex >= expansionStart - 1 ? expansionLobby : lobby;
+      else if (levelIndex !== creatorIndex) creatorLobby = isHowStage(levelIndex) ? howLobby
+        : levelIndex >= expansionStart - 1 ? expansionLobby : lobby;
       creatorDraft ??= readCreatorDraft();
       syncCreatorDraftFields();
       creatorStatus.textContent = notice || 'Changes save in this browser';
@@ -1536,7 +1747,8 @@
 
     function closeCreator() {
       showCreatorPanel(false);
-      if (creatorLobby === expansionLobby) showExpansionLobby();
+      if (creatorLobby === howLobby) showHowLobby();
+      else if (creatorLobby === expansionLobby) showExpansionLobby();
       else showLobby();
     }
 
@@ -1557,8 +1769,8 @@
       } else if (creatorTerrain.includes(creatorTool)) {
         const supportsMarker = markerSets.some(set => creatorMarkerTools.some(tool => set[tool] === cell));
         tiles[cell] = supportsMarker ? 'platform' : creatorTool;
-      } else if (creatorTool === 'wall') {
-        walls[cell] = creatorColor;
+      } else if (creatorTool === 'wall' || creatorTool === 'steel') {
+        walls[cell] = creatorTool === 'steel' ? 'steel' : creatorColor;
       } else if (creatorMarkerTools.includes(creatorTool)) {
         const secondPlayer = creatorTool === 'partnerStart' || creatorTool === 'partnerExit';
         if (secondPlayer && !twoCharacters) return false;
@@ -1605,7 +1817,8 @@
     }
 
     function compileCreatorDraft() {
-      const { name, tiles, items, buttons: switches, walls, theme, twoCharacters } = creatorDraft;
+      const { name, tiles, items, buttons: switches, walls, theme, weather: weatherMode, twoCharacters } = creatorDraft;
+      const { meteors, tip, ...weather } = creatorWeatherModes[weatherMode];
       const { start, exit, partnerStart, partnerExit } = creatorMarkers();
       const markerCells = twoCharacters ? [start, exit, partnerStart, partnerExit] : [start, exit];
       if (new Set(markerCells).size !== markerCells.length || markerCells.some((cell, index) =>
@@ -1617,6 +1830,8 @@
 
       const platforms = [];
       const crumbling = [];
+      const ice = [];
+      const puddles = [];
       const supports = new Map();
       for (let row = 1; row < creatorRows; row++) {
         for (let column = 0; column < creatorColumns;) {
@@ -1631,6 +1846,8 @@
           }
           platforms.push([first * creatorGrid, row * creatorGrid, (column - first) * creatorGrid]);
           if (terrain === 'crumble') crumbling.push(index);
+          else if (weather.snow) ice.push(index);
+          else if (weather.rain) puddles.push([index, 3, (column - first) * creatorGrid - 6]);
         }
       }
 
@@ -1667,10 +1884,17 @@
       }
 
       const { paint, starsInSky, sky, rock, mountains, planet, orbit, seed } = creatorThemes[theme];
+      if (meteors) {
+        const protectedX = markerCells.map(cell => creatorPoint(cell)[0]);
+        const targets = [48, 132, 216, 296, 380, 464]
+          .filter(x => protectedX.every(px => Math.abs(x - px) >= 24))
+          .map(x => [x, Math.min(height - 8, ...platforms.filter(([left, , w]) => x >= left && x < left + w).map(([, y]) => y))]);
+        weather.meteors = { interval: 2, targets };
+      }
       return { paint, starsInSky, sky, rock, mountains, planet, orbit, seed, name: name.trim() || 'My Level',
         start: startPoint, portal: creatorPoint(exit), partnerStart: partnerStartPoint,
         partnerPortal: twoCharacters ? creatorPoint(partnerExit) : undefined,
-        platforms, crumbling, coins, pads, enemies, wingBoxes, buttons, barriers };
+        platforms, crumbling, coins, pads, enemies, wingBoxes, buttons, barriers, weather, tip, ice, puddles };
     }
 
     function compileCreatorWalls(walls) {
@@ -1678,10 +1902,11 @@
       for (let column = 0; column < creatorColumns; column++) {
         for (let row = 1; row < creatorRows;) {
           const first = row;
-          const color = walls[creatorCell(column, row++)];
-          if (!color) continue;
-          while (row < creatorRows && walls[creatorCell(column, row)] === color) row++;
-          barriers.push([column * creatorGrid, first * creatorGrid, creatorGrid, (row - first) * creatorGrid, color]);
+          const wall = walls[creatorCell(column, row++)];
+          if (!wall) continue;
+          while (row < creatorRows && walls[creatorCell(column, row)] === wall) row++;
+          barriers.push([column * creatorGrid, first * creatorGrid, creatorGrid, (row - first) * creatorGrid,
+            wall === 'steel' ? undefined : wall]);
         }
       }
       return barriers;
@@ -1701,10 +1926,13 @@
       const c = creatorContext;
       const { theme } = creatorDraft;
       const scene = creatorThemes[theme];
+      const weather = creatorWeatherModes[creatorDraft.weather];
       if (!creatorPreviews.has(theme)) creatorPreviews.set(theme, buildBackdrop(scene).image);
       c.drawImage(creatorPreviews.get(theme), 0, 0);
       c.fillStyle = '#100a2266';
       c.fillRect(0, 0, width, height);
+      drawWeather(c, weather, 0.3);
+      if (weather.meteors) drawMeteor(c, { x: 384, y: 62, warning: false }, 0.3);
       c.fillStyle = '#d4bbeb29';
       for (let x = 0; x < width; x += creatorGrid) c.fillRect(x, 0, 1, height);
       for (let y = creatorGrid; y < height; y += creatorGrid) c.fillRect(0, y, width, 1);
@@ -1719,14 +1947,19 @@
           c.fillStyle = '#36a9ff';
           c.fillRect(x - 4, y + 3, 3, 2);
           c.fillRect(x + 3, y + 4, 3, 2);
-        }
+        } else if (weather.snow) drawIceSurface(c, x - 8, y, 16);
+        else if (weather.rain) drawPuddle(c, x - 5, y, 10);
       }
 
       c.font = 'bold 8px Consolas, monospace';
       c.textAlign = 'center';
-      for (const [cell, color] of Object.entries(creatorDraft.walls)) {
+      for (const [cell, wall] of Object.entries(creatorDraft.walls)) {
         const [x, y] = creatorPoint(Number(cell));
-        const { light, shadow, mark } = buttonColors[color];
+        if (wall === 'steel') {
+          drawSteelBlock(c, x - 8, y, creatorGrid, creatorGrid);
+          continue;
+        }
+        const { light, shadow, mark } = buttonColors[wall];
         c.fillStyle = shadow;
         c.fillRect(x - 7, y + 1, 15, 15);
         c.fillStyle = light;
@@ -1896,9 +2129,10 @@
       if (!blueCoin || Math.abs(centerX - blueCoin.x) >= 13 || Math.abs(centerY - blueCoinY()) >= 17) return;
       foundBlueCoins.add(blueCoin.id);
       saveProgress(blueCoinSaveKey(blueCoin.id), 1, 1);
-      const notice = secretUnlocked() ? 'All blue coins found. Secret Level unlocked!' : `Blue coin collected. ${blueCoinProgress()}.`;
+      const progress = blueCoinProgress();
+      const notice = secretUnlocked() ? 'All blue coins found. Secret Level unlocked!' : `Blue coin collected. ${progress}.`;
       message.textContent = notice;
-      blueCoinOutput.value = blueCoinProgress();
+      blueCoinOutput.value = progress;
       burst(blueCoin.x, blueCoinY(), '#77c9ff', 16);
       tone([[523, 0, 0.1], [784, 0.05, 0.13], [1047, 0.11, 0.16]]);
       blueCoin = null;
@@ -1970,9 +2204,43 @@
       return false;
     }
 
+    function windSpeed(weather = level.weather, elapsed = weatherTime) {
+      return (weather?.wind ?? 0) * Math.sin(elapsed * 2.9 + 1);
+    }
+
+    function groundGrip() {
+      const platform = player.standingPlatform;
+      if (icePlatforms.has(platform)) return 0.19;
+      const center = player.x + player.w / 2;
+      return puddles.some(puddle => puddle.platform === platform && center >= puddle.x && center <= puddle.x + puddle.w) ? 0.24 : 1;
+    }
+
+    function fallingMeteor() {
+      const pattern = level.weather?.meteors;
+      if (!pattern) return null;
+      const wave = Math.floor(weatherTime / pattern.interval);
+      const [x, impact] = pattern.targets[wave % pattern.targets.length];
+      const phase = weatherTime - wave * pattern.interval;
+      const y = (phase - 0.76) * 295 - 8;
+      return y > impact ? null : { x, y, impact, warning: phase < 0.76 };
+    }
+
+    function hitMeteor() {
+      const meteor = fallingMeteor();
+      if (!meteor || meteor.warning) return false;
+      const { x, y } = meteor;
+      if (player.x + player.w <= x - 7 || player.x >= x + 7 || player.y + player.h <= y - 7 || player.y >= y + 7) return false;
+      burst(x, y, '#ff9973', 18);
+      spawnPlayer();
+      message.textContent = 'Hit by a meteor. Watch the red warning column.';
+      tone([[149, 0, 0.14], [105, 0.07, 0.17]]);
+      return true;
+    }
+
     function moveSideways(dt) {
       const previousX = player.x;
-      player.x = Math.min(player.maxX - player.w, Math.max(player.minX, player.x + player.vx * dt));
+      const wind = player.grounded ? 0 : windSpeed();
+      player.x = Math.min(player.maxX - player.w, Math.max(player.minX, player.x + (player.vx + wind) * dt));
       for (const { x, y, w, h, color } of barriers) {
         if (pressedColors.has(color) || player.y + player.h <= y || player.y >= y + h) continue;
         if (previousX + player.w <= x && player.x + player.w > x) {
@@ -2085,8 +2353,15 @@
             loadLevel(secretPartTwoIndex);
             return;
           }
+          if (isHowStage(levelIndex)) {
+            const slot = levelIndex - howStart;
+            const notice = howCleared === howLevels.length ? `All ${howLevels.length} How? levels cleared!`
+              : `Level ${levels.length + slot + 1} cleared`;
+            showHowLobby(howCleared, notice);
+            return;
+          }
           const next = levelIndex + 1;
-          const notice = levelIndex === secretPartTwoIndex ? 'Secret Level cleared'
+          const notice = levelIndex === secretPartTwoIndex ? 'Secret Level cleared · How? unlocked'
             : next === 0 ? 'Tutorial cleared · Level 1 open'
             : next < levels.length ? `Level ${next} cleared · Level ${next + 1} open`
             : `All ${levels.length} levels cleared · ${totalCoins} coins collected`;
@@ -2096,10 +2371,11 @@
         return;
       }
 
+      weatherTime += dt;
       const direction = Number(rightKeys.some(key => keys.has(key)) || touchHeld('right'))
         - Number(leftKeys.some(key => keys.has(key)) || touchHeld('left'));
       const target = direction * 119;
-      const acceleration = (direction ? 1060 : 1320) * dt;
+      const acceleration = (direction ? 1060 : 1320) * groundGrip() * dt;
       player.vx += Math.max(-acceleration, Math.min(acceleration, target - player.vx));
       if (direction) player.facing = direction;
 
@@ -2116,7 +2392,7 @@
       player.standingPlatform = null;
 
       const wasOpen = portalOpen();
-      if (hitEnemy(previousBottom, dt)) return;
+      if (hitMeteor() || hitEnemy(previousBottom, dt)) return;
       collideVerticallyWithBarriers(previousBottom);
       if (player.vy >= 0) {
         for (const platform of level.platforms) {
@@ -2690,6 +2966,80 @@
       ctx.globalAlpha = 1;
     }
 
+    function drawWeather(c, weather, elapsed) {
+      if (!weather) return;
+      if (weather.wind) {
+        const gust = windSpeed(weather, elapsed);
+        c.fillStyle = '#d7eafa64';
+        for (let i = 0; i < 17; i++) {
+          const x = ((i * 121 + Math.sin(elapsed * 2.9 + 1) * 48) % width + width) % width;
+          const y = (i * 43 + elapsed * 4) % height;
+          const length = Math.abs(gust) * 0.5;
+          c.fillRect(Math.round(x), Math.round(y), length, 1);
+          if (length > 8) c.fillRect(Math.round(x + (gust > 0 ? length - 2 : 0)), Math.round(y - 1), 2, 3);
+        }
+      }
+      const mixed = weather.snow && weather.rain;
+      if (weather.snow) {
+        const span = mixed ? width / 2 : width;
+        c.fillStyle = '#e7f6ffa6';
+        for (let i = 0; i < 37; i++) {
+          const x = (i * 71 + Math.sin(elapsed + i) * 14 + span) % span;
+          const y = (i * 47 + elapsed * (16 + i % 9)) % height;
+          c.fillRect(Math.floor(x), Math.floor(y), 1 + (i % 6 === 0 ? 1 : 0), 1);
+        }
+      }
+      if (weather.rain) {
+        const span = mixed ? width / 2 : width;
+        c.fillStyle = '#8ed4ea81';
+        for (let i = 0; i < 38; i++) {
+          const x = span * (mixed ? 1 : 0) + ((i * 67 - elapsed * 47) % span + span) % span;
+          const y = (i * 59 + elapsed * (145 + i % 15)) % height;
+          c.fillRect(Math.floor(x), Math.floor(y), 1, 5);
+          c.fillRect(Math.floor(x) - 1, Math.floor(y) + 4, 1, 5);
+        }
+      }
+    }
+
+    function drawMeteor(c, meteor, elapsed) {
+      if (!meteor) return;
+      const { x, y, impact, warning } = meteor;
+      if (warning) {
+        c.fillStyle = '#ff593b25';
+        c.fillRect(x - 8, 0, 16, impact);
+        c.fillStyle = Math.floor(elapsed * 15) % 2 ? '#f75955' : '#ffae80';
+        c.fillRect(x - 9, impact - 2, 18, 2);
+        c.fillRect(x - 1, impact - 14, 2, 6);
+        c.fillRect(x - 1, impact - 6, 2, 2);
+        return;
+      }
+      const top = Math.floor(y);
+      c.fillStyle = '#f35a527f';
+      c.fillRect(x - 4, top - 28, 8, 24);
+      c.fillStyle = '#ff9863';
+      c.fillRect(x - 6, top - 17, 12, 21);
+      c.fillStyle = '#79425a';
+      c.fillRect(x - 7, top - 5, 14, 10);
+      c.fillRect(x - 5, top - 7, 10, 14);
+      c.fillStyle = '#ffd498';
+      c.fillRect(x - 4, top + 2, 8, 3);
+    }
+
+    function drawIceSurface(c, x, y, w) {
+      c.fillStyle = '#84d8fa';
+      c.fillRect(x, y, w, 5);
+      c.fillStyle = '#edfaff';
+      c.fillRect(x + 2, y - 1, w - 4, 2);
+      for (let j = 5; j < w - 4; j += 11) c.fillRect(x + j, y + 2, 4, 1);
+    }
+
+    function drawPuddle(c, x, y, w) {
+      c.fillStyle = '#4a9eb0';
+      c.fillRect(x, y - 2, w, 4);
+      c.fillStyle = '#a4e7ef';
+      for (let j = 3; j < w - 6; j += 10) c.fillRect(x + j, y - 2, 5, 1);
+    }
+
     function drawPlatforms() {
       const [glint, top, face, shadow] = level.rock;
       for (const [i, platform] of level.platforms.entries()) {
@@ -2719,7 +3069,9 @@
             ctx.fillRect(x + 3 + j, y + 2, 3, 1);
           }
         }
+        if (icePlatforms.has(platform)) drawIceSurface(ctx, x, y, w);
       }
+      for (const { x, y, w } of puddles) drawPuddle(ctx, x, y, w);
     }
 
     function drawCrumblingPlatform([x, y, w], state) {
@@ -2851,6 +3203,21 @@
       }
     }
 
+    function drawSteelBlock(c, x, y, w, h) {
+      c.fillStyle = '#303d52';
+      c.fillRect(x, y, w, h);
+      c.fillStyle = '#a8bbce';
+      c.fillRect(x, y, w, 2);
+      c.fillRect(x, y + 2, 2, h - 2);
+      c.fillStyle = '#607e94';
+      c.fillRect(x + 3, y + 4, w - 6, h - 8);
+      c.fillStyle = '#dce6eb';
+      for (let offset = 4; offset < h - 2; offset += 7) {
+        c.fillRect(x + 4, y + offset, 2, 2);
+        c.fillRect(x + w - 6, y + offset, 2, 2);
+      }
+    }
+
     function drawMatchingMechanics() {
       ctx.textAlign = 'center';
       ctx.font = 'bold 7px Consolas, monospace';
@@ -2866,6 +3233,10 @@
 
       for (const { x, y, w, h, color } of barriers) {
         if (pressedColors.has(color)) continue;
+        if (!color) {
+          drawSteelBlock(ctx, x, y, w, h);
+          continue;
+        }
         const { light, shadow, mark } = buttonColors[color];
         ctx.fillStyle = shadow;
         ctx.fillRect(x, y, w, h);
@@ -2988,7 +3359,8 @@
         drawGuide('Tap Shift, S or Down to drop through', { x: x + w / 2, y });
         return;
       }
-      const guide = exitReady ? mechanicGuides.exit : mechanicGuides[level.intro];
+      const intro = level.intro === 'wind' && player.x > 146 ? 'block' : level.intro;
+      const guide = exitReady ? mechanicGuides.exit : mechanicGuides[intro];
       const target = guide?.target();
       if (!target) return;
       const showLabel = !level.textFree && (!exitReady || levelIndex === tutorialIndex);
@@ -2999,23 +3371,21 @@
       ctx.textAlign = 'center';
       const doors = activeLobbyDoors();
       for (const { x, y, number } of doors) {
-        const index = number - 1;
+        const index = lobbyDoorIndex(number);
         const isTutorial = index === tutorialIndex;
-        const playable = isTutorial || index < levels.length;
+        const inHow = isHowStage(index);
         const open = doorIsOpen(index);
-        const cleared = tutorialCleared && index < clearedLevels;
+        const cleared = inHow ? index - howStart < howCleared : tutorialCleared && index < clearedLevels;
         const [rating, color] = isTutorial ? [tutorialCleared ? 'BASICS' : 'START HERE', '#ffd98c']
           : difficulties[difficultyIndex(index)];
         const doorColor = open ? color : '#77708c';
 
-        if (playable) {
-          ctx.font = 'bold 8px Consolas, monospace';
-          ctx.fillStyle = open ? '#f3e8f9' : '#b5abc9';
-          ctx.fillText(isTutorial ? 'Tutorial' : levels[index].name, x, y - 48);
-          ctx.font = '8px Consolas, monospace';
-          ctx.fillStyle = open ? color : '#a9a0bb';
-          ctx.fillText(rating, x, y - 38);
-        }
+        ctx.font = 'bold 8px Consolas, monospace';
+        ctx.fillStyle = open ? '#f3e8f9' : '#b5abc9';
+        ctx.fillText(isTutorial ? 'Tutorial' : inHow ? howLevels[index - howStart].name : levels[index].name, x, y - 48);
+        ctx.font = '8px Consolas, monospace';
+        ctx.fillStyle = open ? color : '#a9a0bb';
+        ctx.fillText(rating, x, y - 38);
 
         ctx.fillStyle = open ? '#201b34' : '#252139';
         ctx.fillRect(x - 16, y - 29, 32, 29);
@@ -3038,7 +3408,7 @@
         ctx.font = 'bold 9px Consolas, monospace';
         ctx.fillStyle = open ? '#fff2de' : '#b5abc9';
         ctx.fillText(isTutorial ? 'T' : twoDigits(number), x, y - 20);
-        if (playable) {
+        if (!inHow) {
           const found = foundBlueCoins.has(blueCoinId(index));
           ctx.fillStyle = found ? '#80dcff' : '#50658a';
           ctx.fillRect(x + 9, y - 24, 4, 4);
@@ -3049,7 +3419,7 @@
         }
         ctx.font = 'bold 7px Consolas, monospace';
         ctx.fillStyle = doorColor;
-        ctx.fillText(!playable ? 'SOON' : cleared ? 'CLEAR' : open ? 'OPEN' : 'LOCKED', x, y - 8);
+        ctx.fillText(cleared ? 'CLEAR' : open ? 'OPEN' : 'LOCKED', x, y - 8);
       }
 
       if (portalHint > 0 && lockedDoorIndex >= 0) {
@@ -3058,7 +3428,7 @@
         return;
       }
 
-      if (level === expansionLobby || (tutorialCleared && clearedLevels > 0)) return;
+      if (level !== lobby || (tutorialCleared && clearedLevels > 0)) return;
       const door = lobbyDoors[tutorialCleared ? 1 : 0];
       const label = tutorialCleared ? 'Jump into the level 1 door' : 'Jump into the tutorial door';
       drawGuide(label, { x: door.x, y: door.y - 52 });
@@ -3160,6 +3530,7 @@
 
     function draw() {
       drawBackground();
+      drawWeather(ctx, level.weather, weatherTime);
       drawPlatforms();
       if (levelIndex === null) {
         drawLobbyDoors();
@@ -3174,6 +3545,7 @@
         drawWingBox();
         drawEnemies();
         drawMatchingMechanics();
+        drawMeteor(ctx, fallingMeteor(), weatherTime);
         drawGameplayGuide();
       }
       drawPlayer(lead);
@@ -3352,10 +3724,19 @@
       creatorDraft.theme = theme;
       if (recordCreatorEdit(before)) drawCreator();
     });
+    creatorWeather.addEventListener('change', () => {
+      const weather = creatorWeather.value;
+      if (!Object.hasOwn(creatorWeatherModes, weather)) return;
+      finishCreatorStroke();
+      const before = JSON.stringify(creatorDraft);
+      creatorDraft.weather = weather;
+      if (recordCreatorEdit(before)) drawCreator();
+    });
     creatorSplit.addEventListener('click', toggleCreatorSplit);
     creatorTools.addEventListener('click', event => {
       const button = event.target.closest('button[data-tool]');
       if (!button) return;
+      finishCreatorStroke();
       creatorTool = button.dataset.tool;
       syncCreatorTools();
     });
@@ -3375,7 +3756,7 @@
       creatorCanvas.focus();
       creatorCanvas.setPointerCapture(event.pointerId);
       creatorCursor = cell;
-      const canPaint = creatorTerrain.includes(creatorTool) || creatorTool === 'erase' || creatorTool === 'wall';
+      const canPaint = creatorTerrain.includes(creatorTool) || ['erase', 'wall', 'steel'].includes(creatorTool);
       creatorStroke = canPaint ? cell : null;
       const before = JSON.stringify(creatorDraft);
       if (canPaint) creatorStrokeStart = before;
